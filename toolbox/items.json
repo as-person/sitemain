@@ -1,0 +1,909 @@
+{
+ "schema": 1,
+ "categories": [
+  {
+   "id": "tweaks",
+   "title": {
+    "en": "Windows tweaks",
+    "ru": "Твики Windows"
+   }
+  },
+  {
+   "id": "privacy",
+   "title": {
+    "en": "Privacy and security",
+    "ru": "Приватность и безопасность"
+   }
+  },
+  {
+   "id": "store",
+   "title": {
+    "en": "Microsoft Store",
+    "ru": "Microsoft Store"
+   }
+  },
+  {
+   "id": "apps",
+   "title": {
+    "en": "Apps",
+    "ru": "Программы"
+   }
+  },
+  {
+   "id": "drivers",
+   "title": {
+    "en": "Drivers and runtimes",
+    "ru": "Драйверы и компоненты"
+   }
+  },
+  {
+   "id": "maintenance",
+   "title": {
+    "en": "Maintenance",
+    "ru": "Обслуживание"
+   }
+  }
+ ],
+ "items": [
+  {
+   "id": "drag-and-drop",
+   "category": "tweaks",
+   "title": {
+    "en": "Fix Drag & Drop under Administrator",
+    "ru": "Исправить Drag & Drop под Администратором"
+   },
+   "desc": {
+    "en": "In Windows 11, Drag & Drop doesn’t work under the Administrator account. This .reg file fixes it.",
+    "ru": "В Windows 11 под учётной записью Администратор не работает Drag & Drop. Этот .reg файл решает проблему."
+   },
+   "advanced": false,
+   "os": "11",
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/enable_dragdrop.reg",
+     "name": "enable_dragdrop.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/drag-and-drop",
+    "ru": "https://somov.org/ru/tweaks/drag-and-drop"
+   }
+  },
+  {
+   "id": "explorer-tabs",
+   "category": "tweaks",
+   "title": {
+    "en": "Disable tabs in File Explorer",
+    "ru": "Отключить вкладки в Проводнике"
+   },
+   "desc": {
+    "en": "For Windows 11. Relevant for old or low-performance computers.",
+    "ru": "Для Windows 11. Актуально для старых и слабых компьютеров."
+   },
+   "advanced": false,
+   "os": "11",
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/DisableExplorersTabs.reg",
+     "name": "DisableExplorersTabs.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/explorer-tabs",
+    "ru": "https://somov.org/ru/tweaks/explorer-tabs"
+   }
+  },
+  {
+   "id": "old-context-menu",
+   "category": "tweaks",
+   "title": {
+    "en": "Old context menu",
+    "ru": "Старое контекстное меню"
+   },
+   "desc": {
+    "en": "For Windows 11. Brings back the context menu from Windows 10.",
+    "ru": "Для Windows 11. Возвращает контекстное меню, как в Windows 10."
+   },
+   "advanced": false,
+   "os": "11",
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/OldContextMenu.reg",
+     "name": "OldContextMenu.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/old-context-menu",
+    "ru": "https://somov.org/ru/tweaks/old-context-menu"
+   }
+  },
+  {
+   "id": "classic-notepad",
+   "category": "tweaks",
+   "title": {
+    "en": "Classic Notepad",
+    "ru": "Классический Блокнот"
+   },
+   "desc": {
+    "en": "Brings back the classic Notepad.",
+    "ru": "Возвращает классический Блокнот."
+   },
+   "advanced": false,
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/notepad.reg",
+     "name": "notepad.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/classic-notepad",
+    "ru": "https://somov.org/ru/tweaks/classic-notepad"
+   }
+  },
+  {
+   "id": "classic-media-player",
+   "category": "tweaks",
+   "title": {
+    "en": "Classic Windows Media Player",
+    "ru": "Классический Windows Media Player"
+   },
+   "desc": {
+    "en": "Brings back the classic Windows Media Player.",
+    "ru": "Возвращает классический Windows Media Player."
+   },
+   "advanced": false,
+   "kind": "script",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/WinMediaPlayer.cmd",
+     "name": "WinMediaPlayer.cmd"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/classic-media-player",
+    "ru": "https://somov.org/ru/tweaks/classic-media-player"
+   }
+  },
+  {
+   "id": "classic-photo-viewer",
+   "category": "tweaks",
+   "title": {
+    "en": "Classic Windows Photo Viewer",
+    "ru": "Классический Windows Photo Viewer"
+   },
+   "desc": {
+    "en": "Brings back the classic Windows Photo Viewer.",
+    "ru": "Возвращает классический Windows Photo Viewer."
+   },
+   "advanced": false,
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/WinPhotoViewer.reg",
+     "name": "WinPhotoViewer.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/classic-photo-viewer",
+    "ru": "https://somov.org/ru/tweaks/classic-photo-viewer"
+   }
+  },
+  {
+   "id": "num-lock",
+   "category": "tweaks",
+   "title": {
+    "en": "Num Lock on by default",
+    "ru": "Num Lock включён по умолчанию"
+   },
+   "desc": {
+    "en": "Num Lock is enabled when Windows starts.",
+    "ru": "При запуске Windows Num Lock будет включён."
+   },
+   "advanced": false,
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/NumLockOnDefault.reg",
+     "name": "NumLockOnDefault.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/num-lock",
+    "ru": "https://somov.org/ru/tweaks/num-lock"
+   }
+  },
+  {
+   "id": "russification",
+   "category": "tweaks",
+   "title": {
+    "en": "Russian language pack",
+    "ru": "Русификация системы"
+   },
+   "desc": {
+    "en": "Russification of Windows.",
+    "ru": "Русификация Windows."
+   },
+   "advanced": false,
+   "kind": "script",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Russification.bat",
+     "name": "Russification.bat"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/russification",
+    "ru": "https://somov.org/ru/tweaks/russification"
+   }
+  },
+  {
+   "id": "remove-edge",
+   "category": "tweaks",
+   "title": {
+    "en": "Remove Microsoft Edge",
+    "ru": "Удалить Microsoft Edge"
+   },
+   "desc": {
+    "en": "Remove Edge by ShadowWhisperer removes Microsoft Edge.",
+    "ru": "Remove Edge от ShadowWhisperer удаляет Microsoft Edge."
+   },
+   "warning": {
+    "en": "Removing Edge may cause an update failure loop. Install Edge, install all Windows updates, then remove Edge.",
+    "ru": "Удаление Edge может зациклить установку обновлений Windows. Сначала установите Edge, затем все обновления Windows и только потом удаляйте Edge."
+   },
+   "advanced": true,
+   "kind": "exe",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Remove-Edge.exe",
+     "name": "Remove-Edge.exe"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/remove-edge",
+    "ru": "https://somov.org/ru/tweaks/remove-edge"
+   }
+  },
+  {
+   "id": "turn-off-telemetry",
+   "category": "privacy",
+   "title": {
+    "en": "Turn off telemetry in Windows 10",
+    "ru": "Выключить телеметрию в Windows 10"
+   },
+   "desc": {
+    "en": "A script that turns off telemetry in Windows 10.",
+    "ru": "Скрипт, который выключает телеметрию в Windows 10."
+   },
+   "advanced": false,
+   "os": "10",
+   "kind": "script",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Turn%20Off%20Telemetry%20in%20Windows%2010.cmd",
+     "name": "Turn Off Telemetry in Windows 10.cmd"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/turn-off-telemetry",
+    "ru": "https://somov.org/ru/tweaks/turn-off-telemetry"
+   }
+  },
+  {
+   "id": "donotspy11",
+   "category": "privacy",
+   "title": {
+    "en": "DoNotSpy11",
+    "ru": "DoNotSpy11"
+   },
+   "desc": {
+    "en": "One of the ways to disable telemetry (spying and advertisement) after installing Windows 10 and 11.",
+    "ru": "Один из способов отключить телеметрию (слежку и рекламу) после установки Windows 10 и 11."
+   },
+   "advanced": false,
+   "kind": "exe",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/DoNotSpy11-1.3.0.0-Setup.exe",
+     "name": "DoNotSpy11-1.3.0.0-Setup.exe"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/donotspy11",
+    "ru": "https://somov.org/ru/tweaks/donotspy11"
+   }
+  },
+  {
+   "id": "pause-updates",
+   "category": "privacy",
+   "title": {
+    "en": "Pause Windows Updates for 100 years",
+    "ru": "Пауза обновлений Windows на 100 лет"
+   },
+   "desc": {
+    "en": "After applying the file: Settings → Update & Security → Pause updates for 7 days → Advanced Options → scroll “Pause until” to the date you wish.",
+    "ru": "После применения файла: Настройки → Обновление и безопасность → Приостановить обновления на 7 дн. → Дополнительные параметры → в «Приостановить до» выберите нужную дату."
+   },
+   "advanced": true,
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/PauseUpdate100Years.reg",
+     "name": "PauseUpdate100Years.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/pause-updates",
+    "ru": "https://somov.org/ru/tweaks/pause-updates"
+   }
+  },
+  {
+   "id": "disable-security-warning",
+   "category": "privacy",
+   "title": {
+    "en": "Disable “Open File – Security Warning”",
+    "ru": "Отключить «Открыть файл – предупреждение системы безопасности»"
+   },
+   "desc": {
+    "en": "Disables this prompt when launching certain programs. Run the file as Administrator; a restart or signing out and back in may be required.",
+    "ru": "Отключает этот запрос при запуске некоторых программ. Запустите файл от имени администратора; может потребоваться перезагрузка или повторный вход в систему."
+   },
+   "advanced": false,
+   "kind": "script",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Disable_security_warning.bat",
+     "name": "Disable_security_warning.bat"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/disable-security-warning",
+    "ru": "https://somov.org/ru/tweaks/disable-security-warning"
+   }
+  },
+  {
+   "id": "defender-remover",
+   "category": "privacy",
+   "title": {
+    "en": "Turn off Windows Defender completely",
+    "ru": "Полностью отключить Защитник Windows"
+   },
+   "desc": {
+    "en": "Defender Remover turns off Windows Defender completely.",
+    "ru": "Defender Remover полностью отключает Защитник Windows."
+   },
+   "advanced": true,
+   "kind": "exe",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Defender.Remover.13.exe",
+     "name": "Defender.Remover.13.exe"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/defender-remover",
+    "ru": "https://somov.org/ru/tweaks/defender-remover"
+   }
+  },
+  {
+   "id": "miner-search",
+   "category": "privacy",
+   "title": {
+    "en": "Miner Search",
+    "ru": "Miner Search"
+   },
+   "desc": {
+    "en": "Finds and destroys hidden miners. An auxiliary tool for checking suspicious files, directories and processes; it is NOT an antivirus.",
+    "ru": "Ищет и уничтожает скрытые майнеры. Вспомогательный инструмент для проверки подозрительных файлов, каталогов и процессов; НЕ является антивирусом."
+   },
+   "advanced": false,
+   "kind": "archive",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/MinerSearch_v1.4.9.6.zip",
+     "name": "MinerSearch_v1.4.9.6.zip"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/miner-search",
+    "ru": "https://somov.org/ru/tweaks/miner-search"
+   }
+  },
+  {
+   "id": "censor-tracker",
+   "category": "privacy",
+   "title": {
+    "en": "Censor Tracker",
+    "ru": "Censor Tracker"
+   },
+   "desc": {
+    "en": "A free browser extension by Roskomsvoboda. Helps bypass internet censorship using proxy servers and alerts you about websites sharing data with government authorities.",
+    "ru": "Бесплатное расширение для браузеров от Роскомсвободы. Помогает обходить интернет-цензуру с помощью прокси-серверов и уведомляет о сайтах, передающих данные государственным органам."
+   },
+   "advanced": false,
+   "kind": "link",
+   "files": [],
+   "page": {
+    "en": "https://somov.org/tweaks/censor-tracker",
+    "ru": "https://somov.org/ru/tweaks/censor-tracker"
+   }
+  },
+  {
+   "id": "store-method-1",
+   "category": "store",
+   "title": {
+    "en": "Restore Microsoft Store: method 1",
+    "ru": "Вернуть Microsoft Store: метод 1"
+   },
+   "desc": {
+    "en": "Run wsreset.bat.",
+    "ru": "Запустите wsreset.bat."
+   },
+   "advanced": false,
+   "kind": "script",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/wsreset.bat",
+     "name": "wsreset.bat"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/store-method-1",
+    "ru": "https://somov.org/ru/tweaks/store-method-1"
+   }
+  },
+  {
+   "id": "store-method-2",
+   "category": "store",
+   "title": {
+    "en": "Restore Microsoft Store: method 2",
+    "ru": "Вернуть Microsoft Store: метод 2"
+   },
+   "desc": {
+    "en": "Unpack the archive and launch Add-Store.cmd.",
+    "ru": "Распакуйте архив и запустите Add-Store.cmd."
+   },
+   "advanced": false,
+   "kind": "archive",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/LTSC-Add-MicrosoftStore-master.rar",
+     "name": "LTSC-Add-MicrosoftStore-master.rar"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/store-method-2",
+    "ru": "https://somov.org/ru/tweaks/store-method-2"
+   }
+  },
+  {
+   "id": "alt-app-installer",
+   "category": "store",
+   "title": {
+    "en": "Alt App Installer",
+    "ru": "Alt App Installer"
+   },
+   "desc": {
+    "en": "Installs apps from Microsoft Store without using the Microsoft Store.",
+    "ru": "Устанавливает программы из Microsoft Store без участия самого Microsoft Store."
+   },
+   "advanced": false,
+   "kind": "archive",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/altappinstaller-v2.7.3.zip",
+     "name": "altappinstaller-v2.7.3.zip"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/alt-app-installer",
+    "ru": "https://somov.org/ru/tweaks/alt-app-installer"
+   }
+  },
+  {
+   "id": "browsers",
+   "category": "apps",
+   "title": {
+    "en": "Browsers",
+    "ru": "Браузеры"
+   },
+   "desc": {
+    "en": "The top browsers, gathered in one place.",
+    "ru": "Главные браузеры в одном месте."
+   },
+   "advanced": false,
+   "kind": "exe",
+   "files": [
+    {
+     "label": "Google Chrome",
+     "url": "https://dl3.somov.org/ChromeSetup.exe",
+     "name": "ChromeSetup.exe"
+    },
+    {
+     "label": "Yandex Browser",
+     "url": "https://dl3.somov.org/Yandex.exe",
+     "name": "Yandex.exe"
+    },
+    {
+     "label": "Opera",
+     "url": "https://dl3.somov.org/OperaSetup.exe",
+     "name": "OperaSetup.exe"
+    },
+    {
+     "label": "Mozilla Firefox",
+     "url": "https://dl3.somov.org/Firefox%20Installer.exe",
+     "name": "Firefox Installer.exe"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/browsers",
+    "ru": "https://somov.org/ru/tweaks/browsers"
+   }
+  },
+  {
+   "id": "qbittorrent",
+   "category": "apps",
+   "title": {
+    "en": "qBittorrent",
+    "ru": "qBittorrent"
+   },
+   "desc": {
+    "en": "A fast, cross-platform BitTorrent client, similar to uTorrent but without the ad clutter.",
+    "ru": "Быстрый кроссплатформенный BitTorrent-клиент, похожий на uTorrent, но без навязчивой рекламы."
+   },
+   "advanced": false,
+   "kind": "exe",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/qbittorrent_5.3.1_x64_setup.exe",
+     "name": "qbittorrent_5.3.1_x64_setup.exe"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/qbittorrent",
+    "ru": "https://somov.org/ru/tweaks/qbittorrent"
+   }
+  },
+  {
+   "id": "winrar",
+   "category": "apps",
+   "title": {
+    "en": "WinRAR",
+    "ru": "WinRAR"
+   },
+   "desc": {
+    "en": "A popular archiver with support for many formats, encryption and multi-volume archives.",
+    "ru": "Популярный архиватор с поддержкой множества форматов, шифрованием и многотомными архивами."
+   },
+   "advanced": false,
+   "kind": "exe",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/WinRAR.v7.23.exe",
+     "name": "WinRAR.v7.23.exe"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/winrar",
+    "ru": "https://somov.org/ru/tweaks/winrar"
+   }
+  },
+  {
+   "id": "acrobat-reader",
+   "category": "apps",
+   "title": {
+    "en": "Adobe Acrobat Reader",
+    "ru": "Adobe Acrobat Reader"
+   },
+   "desc": {
+    "en": "For reading, printing and commenting on PDF files.",
+    "ru": "Для чтения, печати и рецензирования файлов PDF."
+   },
+   "advanced": false,
+   "kind": "archive",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Adobe.Acrobat.Reader.v2026.003.22075x64.zip",
+     "name": "Adobe.Acrobat.Reader.v2026.003.22075x64.zip"
+    }
+   ],
+   "run": "INSTALLx64.cmd",
+   "page": {
+    "en": "https://somov.org/tweaks/acrobat-reader",
+    "ru": "https://somov.org/ru/tweaks/acrobat-reader"
+   }
+  },
+  {
+   "id": "msedgeredirect",
+   "category": "apps",
+   "title": {
+    "en": "MSEdgeRedirect",
+    "ru": "MSEdgeRedirect"
+   },
+   "desc": {
+    "en": "Stops Windows 10/11 from forcing system links into Microsoft Edge and routes them to your default browser. Can also replace Bing in system search with another engine.",
+    "ru": "Не даёт Windows 10/11 принудительно открывать системные ссылки в Microsoft Edge и перенаправляет их в браузер по умолчанию. Также может заменить Bing в системном поиске на другой поисковик."
+   },
+   "advanced": false,
+   "kind": "exe",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/MSEdgeRedirect.exe",
+     "name": "MSEdgeRedirect.exe"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/msedgeredirect",
+    "ru": "https://somov.org/ru/tweaks/msedgeredirect"
+   }
+  },
+  {
+   "id": "super-god-mode",
+   "category": "apps",
+   "title": {
+    "en": "Windows Super God Mode",
+    "ru": "Windows Super God Mode"
+   },
+   "desc": {
+    "en": "A script that creates a folder with shortcuts to all Windows system settings, including hidden and advanced ones.",
+    "ru": "Скрипт, который создаёт папку с ярлыками ко всем системным настройкам Windows, включая скрытые и продвинутые."
+   },
+   "advanced": false,
+   "kind": "archive",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Windows%20Super%20God%20Mode%201.2.4.zip",
+     "name": "Windows Super God Mode 1.2.4.zip"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/super-god-mode",
+    "ru": "https://somov.org/ru/tweaks/super-god-mode"
+   }
+  },
+  {
+   "id": "vcpp-runtimes",
+   "category": "drivers",
+   "title": {
+    "en": "Visual C++ Redistributable Runtime All-in-One",
+    "ru": "Visual C++ Redistributable Runtime All-in-One"
+   },
+   "desc": {
+    "en": "Libraries required to run programs built with Visual C++. Helps prevent errors caused by missing components.",
+    "ru": "Библиотеки для запуска программ, созданных на Visual C++. Помогают избежать ошибок из-за отсутствующих компонентов."
+   },
+   "advanced": false,
+   "kind": "archive",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Visual-C-Runtimes-All-in-One-Jun-2026.zip",
+     "name": "Visual-C-Runtimes-All-in-One-Jun-2026.zip"
+    }
+   ],
+   "run": "install_all.bat",
+   "page": {
+    "en": "https://somov.org/tweaks/vcpp-runtimes",
+    "ru": "https://somov.org/ru/tweaks/vcpp-runtimes"
+   }
+  },
+  {
+   "id": "directx",
+   "category": "drivers",
+   "title": {
+    "en": "DirectX Web Setup",
+    "ru": "DirectX Web Setup"
+   },
+   "desc": {
+    "en": "A Microsoft tool that installs the latest DirectX components needed for games and multimedia apps.",
+    "ru": "Инструмент от Microsoft, который устанавливает последние компоненты DirectX для игр и мультимедиа."
+   },
+   "advanced": false,
+   "kind": "exe",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/dxwebsetup.exe",
+     "name": "dxwebsetup.exe"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/directx",
+    "ru": "https://somov.org/ru/tweaks/directx"
+   }
+  },
+  {
+   "id": "snappy-driver-installer",
+   "category": "drivers",
+   "title": {
+    "en": "Snappy Driver Installer",
+    "ru": "Snappy Driver Installer"
+   },
+   "desc": {
+    "en": "The best driver installer in my experience. Works offline and online, has a complete driver database, lets you choose versions and doesn’t need to be installed.",
+    "ru": "Лучший установщик драйверов, опираясь на мой опыт. Работает офлайн и онлайн, содержит полную базу драйверов, позволяет выбирать версии и не требует установки."
+   },
+   "advanced": false,
+   "kind": "archive",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/SDI_R2601.zip",
+     "name": "SDI_R2601.zip"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/snappy-driver-installer",
+    "ru": "https://somov.org/ru/tweaks/snappy-driver-installer"
+   }
+  },
+  {
+   "id": "backup-drivers",
+   "category": "drivers",
+   "title": {
+    "en": "Back up and restore drivers",
+    "ru": "Резервная копия и восстановление драйверов"
+   },
+   "advanced": false,
+   "kind": "commands",
+   "files": [],
+   "commands": [
+    {
+     "label": {
+      "en": "Back up drivers from this PC (PowerShell)",
+      "ru": "Резервное копирование драйверов (PowerShell)"
+     },
+     "code": "Export-WindowsDriver -Online -Destination D:\\your_folder"
+    },
+    {
+     "label": {
+      "en": "Restore drivers to this PC (cmd or PowerShell)",
+      "ru": "Восстановление драйверов (cmd или PowerShell)"
+     },
+     "code": "pnputil.exe /add-driver D:\\your_folder\\*.inf /subdirs /install"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/backup-drivers",
+    "ru": "https://somov.org/ru/tweaks/backup-drivers"
+   }
+  },
+  {
+   "id": "clear-temp",
+   "category": "maintenance",
+   "title": {
+    "en": "Clean temporary files",
+    "ru": "Очистка временных файлов"
+   },
+   "desc": {
+    "en": "A very simple tool to clean all temporary files. Without administrator rights it won’t do anything.",
+    "ru": "Очень простой инструмент для очистки всех временных файлов. Без прав администратора ничего не произойдёт."
+   },
+   "advanced": false,
+   "kind": "script",
+   "files": [
+    {
+     "url": "https://dl3.somov.org/Clear(Run%20As%20Admin).bat",
+     "name": "Clear(Run As Admin).bat"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/clear-temp",
+    "ru": "https://somov.org/ru/tweaks/clear-temp"
+   }
+  },
+  {
+   "id": "optimize-volume",
+   "category": "maintenance",
+   "title": {
+    "en": "Optimize drives with PowerShell",
+    "ru": "Оптимизация дисков через PowerShell"
+   },
+   "advanced": false,
+   "kind": "commands",
+   "files": [],
+   "commands": [
+    {
+     "label": {
+      "en": "Optimize the C: drive (SSD)",
+      "ru": "Оптимизация диска C: (SSD)"
+     },
+     "code": "Optimize-Volume -DriveLetter C -ReTrim -Verbose"
+    },
+    {
+     "label": {
+      "en": "Analyze the D: drive (HDD)",
+      "ru": "Анализ диска D: (HDD)"
+     },
+     "code": "Optimize-Volume -DriveLetter D -Analyze -Verbose"
+    },
+    {
+     "label": {
+      "en": "Defragment the D: drive (HDD)",
+      "ru": "Дефрагментация диска D: (HDD)"
+     },
+     "code": "Optimize-Volume -DriveLetter D -Defrag -Verbose"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/optimize-volume",
+    "ru": "https://somov.org/ru/tweaks/optimize-volume"
+   }
+  },
+  {
+   "id": "defrag-tools",
+   "category": "maintenance",
+   "title": {
+    "en": "Defragmentation tools",
+    "ru": "Программы для дефрагментации"
+   },
+   "desc": {
+    "en": "Defragment only an HDD.",
+    "ru": "Дефрагментируйте только HDD."
+   },
+   "advanced": false,
+   "kind": "link",
+   "files": [],
+   "page": {
+    "en": "https://somov.org/tweaks/defrag-tools",
+    "ru": "https://somov.org/ru/tweaks/defrag-tools"
+   }
+  },
+  {
+   "id": "keyboard-shortcuts",
+   "category": "maintenance",
+   "title": {
+    "en": "Keyboard shortcuts everyone should know",
+    "ru": "Горячие клавиши, о которых должен знать каждый"
+   },
+   "advanced": false,
+   "kind": "info",
+   "files": [],
+   "keys": [
+    {
+     "combo": {
+      "en": "Win + period",
+      "ru": "Win + точка"
+     },
+     "desc": {
+      "en": "insert emoji anywhere",
+      "ru": "вставить эмодзи куда угодно"
+     }
+    },
+    {
+     "combo": "Win + H",
+     "desc": {
+      "en": "voice typing",
+      "ru": "голосовой ввод текста"
+     }
+    },
+    {
+     "combo": "Win + Alt + R",
+     "desc": {
+      "en": "screen recording",
+      "ru": "запись экрана"
+     }
+    },
+    {
+     "combo": "Win + E",
+     "desc": {
+      "en": "open File Explorer",
+      "ru": "открыть Проводник"
+     }
+    },
+    {
+     "combo": "Win + M",
+     "desc": {
+      "en": "minimize all windows",
+      "ru": "свернуть все окна"
+     }
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/keyboard-shortcuts",
+    "ru": "https://somov.org/ru/tweaks/keyboard-shortcuts"
+   }
+  }
+ ]
+}
