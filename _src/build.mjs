@@ -429,7 +429,7 @@ function homePage() {
       <!-- The way into the build page: one large real screenshot (the desktop with About Windows); site.js swaps it
            with the chosen image language -->
       <a class="build-window" id="details-link" href="${image.path}">
-        <img src="/images/windows-${build.id}-${PAGE_LANG}/${WINDOW_SHOT}-960.webp" srcset="/images/windows-${build.id}-${PAGE_LANG}/${WINDOW_SHOT}-480.webp 480w, /images/windows-${build.id}-${PAGE_LANG}/${WINDOW_SHOT}-960.webp 960w, /images/windows-${build.id}-${PAGE_LANG}/${WINDOW_SHOT}-1600.webp 1600w" sizes="(min-width: 721px) 960px, calc(100vw - 32px)" data-fan-shot="${WINDOW_SHOT}" data-fan-sizes="480,960,1600" alt="" width="${build.ratio[0]}" height="${build.ratio[1]}" decoding="async">
+        <img src="/images/windows-${build.id}-${PAGE_LANG}/${WINDOW_SHOT}-960.webp" srcset="/images/windows-${build.id}-${PAGE_LANG}/${WINDOW_SHOT}-480.webp 480w, /images/windows-${build.id}-${PAGE_LANG}/${WINDOW_SHOT}-960.webp 960w, /images/windows-${build.id}-${PAGE_LANG}/${WINDOW_SHOT}-1600.webp 1600w" sizes="(min-width: 721px) 960px, calc(100vw - 32px)" data-fan-shot="${WINDOW_SHOT}" data-fan-sizes="480,960,1600" alt="" width="${ratioFor(build, PAGE_LANG)[0]}" height="${ratioFor(build, PAGE_LANG)[1]}" decoding="async">
         <span class="build-window-text">
           <span class="build-window-title">${L('See the build', 'Посмотреть сборку')} ${icon('d')}</span>
           <span class="build-window-sub">${L('6 screenshots, checksums, details', '6 скриншотов, хэши, описание')}</span>
@@ -500,6 +500,8 @@ const SHOT_ALT = {
 };
 
 // The first screenshot is shown large: the desktop with the About Windows dialog reads best.
+// Screenshot size: one [w, h] for the build, or {en, ru} when the two sets were taken at different sizes
+const ratioFor = (build, lang) => (Array.isArray(build.ratio) ? build.ratio : build.ratio[lang]);
 const SHOT_ORDER = [5, 2, 3, 4, 1, 6];
 // Home: the one large screenshot under the download (the desktop with About Windows)
 const WINDOW_SHOT = 5;
@@ -507,14 +509,14 @@ const WINDOW_SHOT = 5;
 // shown: the gallery of the image language the page opens with. Its large first shot is on the first screen of a
 // desktop, so it loads at once; everything else (and the hidden gallery of the other language) loads lazily.
 function gallery(build, imageLang, shown) {
-  const [w, h] = build.ratio;
+  const [w, h] = ratioFor(build, imageLang);
   const dir = `/images/windows-${build.id}-${imageLang}`;
   return SHOT_ORDER.map((n, index) => {
     const sizes = index === 0 ? '(min-width: 1024px) 720px, 100vw' : '(min-width: 1024px) 140px, 33vw';
     // 240: the thumbnails on ordinary desktop screens (140px at 100-150%); _src/images.py makes all four sizes
     const srcset = [240, 480, 960, 1600].map(x => `${dir}/${n}-${x}.webp ${x}w`).join(', ');
     const loading = index === 0 && shown ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-    return `<a class="shot" href="${dir}/${n}-1600.webp"><img src="${dir}/${n}-${index === 0 ? 960 : 480}.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${h}" ${attr('alt', SHOT_ALT.en[n - 1], SHOT_ALT.ru[n - 1])} ${loading} decoding="async"></a>`;
+    return `<a class="shot" href="${dir}/${n}-1600.webp"><img src="${dir}/${n}-${index === 0 ? 960 : 480}.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${h}" ${attr('alt', build.shotAlt?.[n]?.en || SHOT_ALT.en[n - 1], build.shotAlt?.[n]?.ru || SHOT_ALT.ru[n - 1])} ${loading} decoding="async"></a>`;
   }).join('\n          ');
 }
 

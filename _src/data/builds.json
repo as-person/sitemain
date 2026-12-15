@@ -3,25 +3,43 @@
     "id": "11",
     "title": "Windows 11 IoT Enterprise LTSC",
     "version": "24H2",
-    "number": "26100.9974",
+    "number": "26100.10251",
     "date": {
-      "en": "November 2026",
-      "ru": "Ноябрь 2026"
+      "en": "December 2026",
+      "ru": "Декабрь 2026"
     },
     "final": false,
     "edition": "2024",
-    "ratio": [
-      1536,
-      739
-    ],
+    "ratio": {
+      "en": [
+        1600,
+        900
+      ],
+      "ru": [
+        1920,
+        923
+      ]
+    },
     "changes": [
       {
         "en": "TPM, Secure Boot and OOBE checks are disabled.",
         "ru": "Проверки TPM, Secure Boot и OOBE отключены."
       },
       {
-        "en": "Updated to build 26100.9974 (November 2026).",
-        "ru": "Обновлено до сборки 26100.9974 (Ноябрь 2026)."
+        "en": "Updated to build 26100.10251 (December 2026), including .NET Framework.",
+        "ru": "Обновлено до сборки 26100.10251 (Декабрь 2026), включая .NET Framework."
+      },
+      {
+        "en": "somov Toolbox on the desktop: tweaks, apps and drivers in one window.",
+        "ru": "somov Toolbox на рабочем столе: твики, программы и драйверы в одном окне."
+      },
+      {
+        "en": "Telemetry reduced to the minimum; ads, tips and web results in Start search are off.",
+        "ru": "Телеметрия сведена к минимуму; реклама, советы и веб-результаты в поиске «Пуска» отключены."
+      },
+      {
+        "en": "High performance power plan, file extensions shown, reserved storage off, new wallpaper.",
+        "ru": "Схема питания «Высокая производительность», видны расширения файлов, отключён резерв места, новые обои."
       }
     ],
     "lead": {
@@ -82,24 +100,30 @@
     ],
     "images": {
       "en": {
-        "file": "en-us_windows_11_iot_enterprise_ltsc_2024_x64_26100.9974_by_somov.iso",
-        "btih": "5a7de00af8348bb109dacfe409daca8b096c1723",
-        "size": 5808123904,
+        "file": "en-us_windows_11_iot_enterprise_ltsc_2024_x64_26100.10251_by_somov.iso",
+        "btih": "b50aed5013ae8a7677fedd7a964907b38b4494e7",
+        "size": 5885206528,
         "sums": {
-          "sha256": "4f13b1b0e24a82ce5583a2e130223b1b57f2456076a04c615b02345e0b4cbad8",
-          "md5": "ba73a8f27eb5cbc4c40a558368fe9290",
-          "sha1": "290cd61a9ddf5d23f531d8ae5682e07e15512fef"
+          "sha256": "cba5770a7e9ce946a6da73b1bebb09bd78ea30d01539125e456b477358ee555b",
+          "md5": "4e947f776e8018c590883bc413692fc4",
+          "sha1": "2c3b069101c5ee88998b788ed6eb0e9ce1954b75"
         }
       },
       "ru": {
-        "file": "ru-ru_windows_11_iot_enterprise_ltsc_2024_x64_26100.9974_by_somov.iso",
-        "btih": "1f4d4cd81a500036d841a7b717c4f65ebca5d785",
-        "size": 5771640832,
+        "file": "ru-ru_windows_11_iot_enterprise_ltsc_2024_x64_26100.10251_by_somov.iso",
+        "btih": "7c811a393d8fff34b26f9f7b9dfa4fbfc05eece3",
+        "size": 5807767552,
         "sums": {
-          "sha256": "25c8612a5282c19d42a7dbb92221e5c5978bab9584e2d01e846af017bc24b5b4",
-          "md5": "a66643cbd422cf212f0d6a714ea8ee34",
-          "sha1": "d1809a9255d7631412f353240a99b21b3aeafb3c"
+          "sha256": "9abb3ab84d74d282432a45743ce3445948694e150d50c285cdc244769b77d1e5",
+          "md5": "1da08d8ec8efb08b8cb6dd50f87fd4b2",
+          "sha1": "462d2a5cfaa7ecf14eca772dda4a57bd9c40693f"
         }
+      }
+    },
+    "shotAlt": {
+      "6": {
+        "en": "somov Toolbox window",
+        "ru": "Окно somov Toolbox"
       }
     }
   },
