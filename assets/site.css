@@ -294,15 +294,15 @@ html:not(.lang-ru-active) .lang-ru { display: none; }
   /* A slightly smaller label fits on one line down to 360px; narrower phones get two lines */
   .dl-actions .btn-block, .dl-bar .btn-block { font-size: .9375rem; padding-inline: 14px; }
 }
-/* The one loud thing on a page: the same blue, with a lit top edge and a soft blue light under it */
+/* The one loud thing on a page: the same blue, with a lit top edge and a neutral shadow under it (no blue glow) */
 .btn-primary {
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 94%, #fff), var(--accent)); /* the top stays >= 4.5:1 under white text */
   color: var(--on-accent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px -10px rgb(0 0 0 / .75);
 }
 .btn-primary:hover {
   background: linear-gradient(180deg, var(--accent), var(--accent-hover));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -10px color-mix(in srgb, var(--accent) 85%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -10px rgb(0 0 0 / .85);
 }
 .btn-primary:active { box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 1px 2px rgb(0 0 0 / .4); }
 .btn-secondary { border: 1px solid var(--border-strong); }
@@ -2041,7 +2041,7 @@ p { text-wrap: pretty; }
 }
 
 /* -- Lists: Ghost Spectre, the archive, Settings, tweak pages ------------- */
-.page .rows { border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; overflow: visible; isolation: isolate; }
+.page .rows { padding-inline: 16px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; overflow: visible; isolation: isolate; }
 .page :is(.row, .item, .related) { position: relative; padding-inline: 0; }
 .page :is(.row, .item, .related) + :is(.row, .item, .related) { border-top: 1px solid var(--hairline); }
 .page .item { padding-block: 22px; }
@@ -2086,7 +2086,7 @@ p { text-wrap: pretty; }
 .archive-current:hover .more-card-title { color: var(--accent-text); }
 
 /* -- Tweak pages and Support --------------------------------------------- */
-.page .tweak-card { padding: 24px 0; border: 0; border-block: 1px solid var(--hairline); border-radius: 0; background: none; }
+.page .tweak-card { padding: 24px 16px; border: 0; border-block: 1px solid var(--hairline); border-radius: 0; background: none; }
 .page .support-grid { gap: 0 48px; border-block: 1px solid var(--hairline); }
 .page .support-card { padding: 28px 0; border: 0; border-radius: 0; background: none; }
 .page .support-card.crypto { border-top: 1px solid var(--hairline); }
