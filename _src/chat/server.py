@@ -21,13 +21,14 @@ Telegram reply goes back as an email in the same thread. Mailing lists, auto-rep
 brought to Telegram; they stay in Gmail.
 """
 import base64, csv, email, gzip, html, imaplib, smtplib, hashlib, io, ipaddress, json, os, re, secrets, socket, sqlite3, sys, threading, time, urllib.error, urllib.request
+import http.client
 from email.message import EmailMessage
 from email.policy import default as email_policy
 from email.utils import formataddr, make_msgid, parseaddr
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlsplit
 
-TOKEN = os.environ['CHAT_BOT_TOKEN']
+TOKEN = os.environ['CHAT_BOT_TOKEN'].strip()
 OWNER = int(os.environ.get('OWNER_CHAT_ID', '349187009'))
 PORT = int(os.environ.get('PORT', '8097'))
 DB_PATH = os.environ.get('DB_PATH', '/var/lib/somov-chat/chat.db')
@@ -257,15 +258,43 @@ def size_text(size):
 
 # -- Telegram ---------------------------------------------------------------
 
+class TelegramError(RuntimeError):
+    """Telegram could not be reached or said no. Only this means 'try the same thing again later'."""
+
+
 def call(method, request, wait):
+    name = threading.current_thread().name
+    busy[name] = time.time()
+    try:
+        return call_now(method, request, wait)
+    finally:
+        busy.pop(name, None)
+        if name in LIMITS:
+            beat(name)   # a long call that has just ended is work done, not silence
+
+
+def call_now(method, request, wait):
     try:
         with urllib.request.urlopen(request, timeout=wait) as response:
             return json.load(response)['result']
     except urllib.error.HTTPError as error:
         # The body says why (never the token); the URL with the token is not logged
-        raise RuntimeError(f'{method}: {error.code} {error.read()[:200]!r}') from None
+        try:
+            body = error.read()[:200]
+        except Exception:   # the answer broke off while being read
+            body = b''
+        raise TelegramError(f'{method}: {error.code} {body!r}') from None
     except urllib.error.URLError as error:
-        raise RuntimeError(f'{method}: {error.reason}') from None
+        raise TelegramError(f'{method}: {no_token(error.reason)}') from None
+    except (OSError, http.client.HTTPException, ValueError) as error:
+        # A timeout while reading the answer, a dropped connection, a broken reply:
+        # not a URLError, and the updates thread died of one on 2026-12-16
+        raise TelegramError(f'{method}: {type(error).__name__} {no_token(error)}') from None
+
+
+def no_token(error):
+    """Some errors (InvalidURL, unknown url type) quote the URL, and the URL holds the token."""
+    return str(error).replace(TOKEN, '<token>') if TOKEN else str(error)
 
 
 def tg(method, wait=15, **params):
@@ -275,6 +304,8 @@ def tg(method, wait=15, **params):
 
 
 def tg_upload(method, field, name, data, mime, **params):
+    if 'caption' in params:
+        params['caption'] = fit(params['caption'], 1024)
     boundary = secrets.token_hex(16)
     parts = [f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n'.encode()
              + (json.dumps(v) if isinstance(v, (dict, list)) else str(v)).encode() + b'\r\n' for k, v in params.items()]
@@ -286,19 +317,29 @@ def tg_upload(method, field, name, data, mime, **params):
     return call(method, request, 180)
 
 
+def fit(text, units):
+    """Telegram limits text in UTF-16 units (an emoji is two), not in Python characters."""
+    text = text.encode('utf-8', 'replace').decode('utf-8')   # lone surrogates from raw 8-bit mail headers
+    raw = text.encode('utf-16-le')
+    return text if len(raw) <= units * 2 else raw[:units * 2].decode('utf-16-le', 'ignore')
+
+
 def say(text, reply_to=None):
-    params = {'chat_id': OWNER, 'text': text, 'link_preview_options': {'is_disabled': True}}
+    params = {'chat_id': OWNER, 'text': fit(text, 4096), 'link_preview_options': {'is_disabled': True}}
     if reply_to:
         params['reply_parameters'] = {'message_id': reply_to, 'allow_sending_without_reply': True}
     return tg('sendMessage', **params)
 
 
 def deliver():
-    """Sends stored visitor messages to the owner; whatever fails is retried later."""
+    """Sends stored visitor messages to the owner, in order; what Telegram cannot take now is retried later.
+    A message that can never go as it is (Telegram refuses it, its file is gone, it hung the service twice, or it
+    fails again and again) goes as words only, or as a short notice: it must not block the queue for good."""
     rows = q('SELECT m.id, m.thread, m.text, m.page, m.file, m.cc, t.n, t.contact, t.lang, t.verified, '
              '(SELECT COUNT(*) FROM messages WHERE thread = m.thread AND id < m.id) '
              'FROM messages m JOIN threads t ON t.id = m.thread WHERE m.owner = 0 AND m.sent = 0 ORDER BY m.id')
     for mid, thread, text, page, fid, cc, n, contact, lang, verified, before in rows:
+        beat('sender')   # a long queue of files is work, not a hang
         lines = [f'💬 #{n}' + (' · новый собеседник' if before == 0 else ''), '']
         if text:
             lines += [text, '']
@@ -307,28 +348,66 @@ def deliver():
             lines.append(f'✉️ {contact}' + ('' if confirmed else ' (не подтверждена)'))
         lines.append(' · '.join(x for x in (flag(cc), f'📄 {page or "/"}', lang) if x))
         caption = '\n'.join(lines).strip()
-        try:
-            stored = q('SELECT name, mime, size, image FROM files WHERE id = ?', fid) if fid else []
-            if stored:
-                name, mime, size, image = stored[0]
-                with open(os.path.join(FILES_DIR, fid), 'rb') as source:
-                    data = source.read()
-                caption = caption[:1024]
-                sent = None
-                if image and size <= 10 * 1024 * 1024:
-                    try:
-                        sent = tg_upload('sendPhoto', 'photo', name, data, mime, chat_id=OWNER, caption=caption)
-                    except RuntimeError as error:   # too large in pixels, odd format: send it as a file
-                        log('photo as file:', error)
-                if not sent:
-                    sent = tg_upload('sendDocument', 'document', name, data, mime, chat_id=OWNER, caption=caption)
-            else:
-                sent = say(caption)
-        except (RuntimeError, OSError) as error:
-            log('send failed:', error)
-            return
+        fail = 'hung' if hung('message', mid) else 'errors' if send_errors.get(mid, 0) >= 3 else None
+        sent = None
+        if not fail:
+            working('sender', 'message', mid)
+            try:
+                sent, fail = send_visitor_message(fid, caption)
+            except RuntimeError as error:   # Telegram unreachable, busy or failing: later, in order
+                log('send failed:', error)
+                return
+            except Exception as error:      # a fault of this one message: counted, then it goes as words
+                send_errors[mid] = send_errors.get(mid, 0) + 1
+                log('send failed:', type(error).__name__, error)
+                return
+            finally:
+                working('sender')
+        if fail:
+            log(f'message {mid}: words only ({fail})')
+            try:
+                sent = say(caption + ('\n\n⚠️ файл не удалось переслать' if fid else ''))
+            except RuntimeError as error:
+                if ': 400 ' not in str(error):
+                    log('send as text failed:', error)
+                    return
+                try:   # refused even as words: a short notice the owner can still answer
+                    sent = say(f'💬 #{n}: сообщение не удалось показать здесь (Telegram отказал). '
+                               'Ответить можно как обычно, через «Ответить».')
+                except RuntimeError as again:
+                    log('notice failed:', again)
+                    return
         run('INSERT OR REPLACE INTO tg (msg, thread) VALUES (?, ?)', sent['message_id'], thread)
         run('UPDATE messages SET sent = 1 WHERE id = ?', mid)
+        send_errors.pop(mid, None)
+
+
+send_errors = {}   # message id -> faults of its own (not Telegram being away), since this start
+
+
+def send_visitor_message(fid, caption):
+    """(sent, None), or (None, why) when the message cannot go as it is. RuntimeError: try again later."""
+    stored = q('SELECT name, mime, size, image FROM files WHERE id = ?', fid) if fid else []
+    if stored:
+        name, mime, size, image = stored[0]
+        try:
+            with open(os.path.join(FILES_DIR, fid), 'rb') as source:
+                data = source.read()
+        except FileNotFoundError:
+            return None, 'missing'
+    try:
+        if not stored:
+            return say(caption), None
+        if image and size <= 10 * 1024 * 1024:
+            try:
+                return tg_upload('sendPhoto', 'photo', name, data, mime, chat_id=OWNER, caption=caption), None
+            except RuntimeError as error:   # too large in pixels, odd format: send it as a file
+                log('photo as file:', error)
+        return tg_upload('sendDocument', 'document', name, data, mime, chat_id=OWNER, caption=caption), None
+    except RuntimeError as error:
+        if ': 400 ' in str(error):
+            return None, 'refused'
+        raise
 
 
 def owner_file(message):
@@ -343,7 +422,8 @@ def owner_file(message):
     return None
 
 
-def owner_message(message):
+def owner_message(message, stored=lambda: None):
+    """`stored` is called once the answer is in the database: from then on it must not be brought again."""
     text = (message.get('text') or message.get('caption') or '').strip()
     attached = owner_file(message)
     if message.get('text', '').startswith('/'):
@@ -369,9 +449,14 @@ def owner_message(message):
             return
         try:
             path = tg('getFile', file_id=file_id)['file_path']
-            with urllib.request.urlopen(FILE_API + path, timeout=120) as response:
-                data = response.read(OWNER_FILE + 1)
-        except (RuntimeError, urllib.error.URLError, OSError) as error:
+            busy[threading.current_thread().name] = time.time()   # a slow download is work, not a hang
+            try:
+                with urllib.request.urlopen(FILE_API + path, timeout=120) as response:
+                    data = response.read(OWNER_FILE + 1)
+            finally:
+                busy.pop(threading.current_thread().name, None)
+                beat(threading.current_thread().name)
+        except (RuntimeError, urllib.error.URLError, OSError, http.client.HTTPException) as error:
             log('owner file:', type(error).__name__)
             say('Не удалось забрать файл из Telegram, попробуйте ещё раз.', message['message_id'])
             return
@@ -384,6 +469,7 @@ def owner_message(message):
             return
     now = int(time.time())
     run('INSERT INTO messages (thread, owner, text, t, sent, file) VALUES (?, 1, ?, ?, 1, ?)', thread, text[:4000], now, fid)
+    stored()
     run('UPDATE threads SET active = ? WHERE id = ?', now, thread)
     run('INSERT OR REPLACE INTO tg (msg, thread) VALUES (?, ?)', message['message_id'], thread)
     threading.Thread(target=push, args=(thread, text, fid), daemon=True).start()
@@ -392,56 +478,84 @@ def owner_message(message):
         tg('setMessageReaction', chat_id=OWNER, message_id=message['message_id'],
            reaction=[{'type': 'emoji', 'emoji': '👍'}])
     except RuntimeError:
-        say('✓ Ответ отправлен', message['message_id'])
+        try:   # the answer is stored already: a failure here must not bring it again
+            say('✓ Ответ отправлен', message['message_id'])
+        except RuntimeError as error:
+            log('delivered mark:', error)
 
 
 def updates():
-    offset = int(state('offset') or 0)
+    """The owner's answers from Telegram. Whatever goes wrong, the loop goes on: without it answers are lost
+    (it died of a timeout on 2026-12-16 and nobody saw it for two days). The offset moves past an answer only
+    once the answer was handled: an error before that brings it again, it is not dropped."""
+    offset = None
     while True:
+        beat('updates')
         try:
-            batch = tg('getUpdates', 60, offset=offset, timeout=50, allowed_updates=['message'])
-        except RuntimeError as error:
-            log('updates:', error)
+            if offset is None:
+                offset = int(state('offset') or 0)
+            for update in tg('getUpdates', 60, offset=offset, timeout=50, allowed_updates=['message']):
+                beat('updates')
+                message = update.get('message') or {}
+                if message.get('chat', {}).get('id') == OWNER:   # anybody else who finds the bot gets nothing
+                    if hung('update', update['update_id']):
+                        log('update skipped: the service hung on it twice')
+                        say('⚠️ Этот ответ не дошёл: на нём чат дважды завис. '
+                            'Отправьте его ещё раз (если был большой файл — лучше поменьше).', message.get('message_id'))
+                    else:
+                        working('updates', 'update', update['update_id'])
+                        try:
+                            owner_message(message, lambda: state('offset', update['update_id'] + 1))
+                        except TelegramError:
+                            raise   # Telegram away before the answer was stored: the same answer after the pause
+                        except Exception as error:   # a fault of this one answer must not stop the others
+                            log('owner message:', type(error).__name__, no_token(error)[:300])
+                        finally:
+                            working('updates')
+                offset = update['update_id'] + 1
+                state('offset', offset)   # after each one: a restart does not bring an answer twice
+        except Exception as error:
+            log('updates:', type(error).__name__, no_token(error)[:300])
             time.sleep(10)
-            continue
-        for update in batch:
-            offset = update['update_id'] + 1
-            message = update.get('message') or {}
-            if message.get('chat', {}).get('id') != OWNER:
-                continue   # anybody else who finds the bot gets nothing
-            try:
-                owner_message(message)
-            except Exception as error:   # one bad update must not stop the loop
-                log('owner message:', error)
-        if batch:
-            state('offset', offset)
 
 
 def sender():
     last_cleanup = 0
     while True:
+        beat('sender')
         wake.wait(30)
         wake.clear()
         try:
             deliver()
         except Exception as error:
-            log('deliver:', error)
+            log('deliver:', type(error).__name__, no_token(error)[:300])
         if time.time() - last_cleanup > 86400:
             last_cleanup = time.time()
+            # its own thread: a slow download of the country list must not hold up messages (nor look like a hang)
+            if not any(t.name == 'daily' for t in threading.enumerate()):
+                threading.Thread(target=daily, name='daily', daemon=True).start()
+
+
+def daily():
+    for job in (geo_update, cleanup):
+        try:
+            job()
+        except Exception as error:
+            log(f'{job.__name__}:', type(error).__name__, error)
+
+
+def cleanup():
+    """Conversations silent for KEEP_DAYS go away with their files."""
+    old = [r[0] for r in q('SELECT id FROM threads WHERE active < ?', int(time.time()) - KEEP_DAYS * 86400)]
+    for thread in old:
+        for (fid,) in q('SELECT id FROM files WHERE thread = ?', thread):
             try:
-                geo_update()
-            except Exception as error:
-                log('geoip:', error)
-            old = [r[0] for r in q('SELECT id FROM threads WHERE active < ?', int(time.time()) - KEEP_DAYS * 86400)]
-            for thread in old:
-                for (fid,) in q('SELECT id FROM files WHERE thread = ?', thread):
-                    try:
-                        os.remove(os.path.join(FILES_DIR, fid))
-                    except OSError:
-                        pass
-                for table in ('messages', 'files', 'tg', 'push'):
-                    run(f'DELETE FROM {table} WHERE thread = ?', thread)
-                run('DELETE FROM threads WHERE id = ?', thread)
+                os.remove(os.path.join(FILES_DIR, fid))
+            except OSError:
+                pass
+        for table in ('messages', 'files', 'tg', 'push'):
+            run(f'DELETE FROM {table} WHERE thread = ?', thread)
+        run('DELETE FROM threads WHERE id = ?', thread)
 
 
 # -- Browser notifications (Web Push: RFC 8291 encryption, RFC 8292 VAPID) -----
@@ -1057,7 +1171,8 @@ def mail_thread(sender, text):
     return thread, n, True
 
 
-def bring_letter(raw):
+def bring_letter(raw, said=lambda: None):
+    """`said` is called once the text is in Telegram: from then on the letter must not be brought again."""
     letter = email.message_from_bytes(raw, policy=email_policy)
     name, sender = parseaddr(str(letter.get('From', '')))
     sender = sender.strip()
@@ -1085,6 +1200,7 @@ def bring_letter(raw):
     except RuntimeError as error:
         log('mail to telegram:', error)
         return False
+    said()
     run('INSERT INTO messages (thread, owner, text, page, t, sent, src) VALUES (?, 0, ?, ?, ?, 1, ?)',
         thread, (text if joined or not subject else f'{subject}\n\n{text}')[:MAX_TEXT * 2], 'email', now, 'mail')
     for part in letter.iter_attachments():
@@ -1116,6 +1232,7 @@ def mailbox():
     """Every minute: new letters to me@somov.org in the Gmail inbox. Gmail marks nothing: the box is opened read-only
     and bodies are read with PEEK. The first run only remembers where the inbox is, so old mail is not brought."""
     while True:
+        beat('mailbox')
         time.sleep(60)
         if not (SMTP_USER and SMTP_PASSWORD):
             continue
@@ -1133,10 +1250,33 @@ def mailbox():
                     state('mailuid', uids[-1] if uids else 1)
                     continue
                 for uid in [u for u in uids if u > last][:20]:
-                    raw = box.uid('FETCH', str(uid), '(BODY.PEEK[])')[1][0][1]
-                    if bring_letter(raw) is False:
+                    beat('mailbox')
+                    if hung('letter', uid) or letter_errors.get(uid, 0) >= 3:   # it must not stop the others
+                        log(f'letter {uid} skipped')
+                        say(f'⚠️ Письмо на {MAIL_FROM} не удалось переслать сюда: посмотрите его в Gmail.')
+                        state('mailuid', uid)   # only once the owner was told (say raises otherwise)
+                        continue
+                    raw = box.uid('FETCH', str(uid), '(BODY.PEEK[])')[1][0][1]   # a failure here is the network's
+                    working('mailbox', 'letter', uid)
+                    told = []
+                    try:
+                        brought = bring_letter(raw, lambda: (state('mailuid', uid), told.append(1)))
+                    except Exception as error:
+                        if not told:
+                            letter_errors[uid] = letter_errors.get(uid, 0) + 1   # a fault of this letter: counted
+                            raise
+                        log('letter after its text:', type(error).__name__, error)   # not brought twice
+                        try:
+                            say('⚠️ Письмо выше переслано не полностью: посмотрите его в Gmail.')
+                        except RuntimeError:
+                            pass
+                        continue
+                    finally:
+                        working('mailbox')
+                    if brought is False:
                         break   # Telegram is unreachable: try this letter again next minute
                     state('mailuid', uid)
+                    letter_errors.pop(uid, None)
             finally:
                 try:
                     box.logout()
@@ -1144,6 +1284,9 @@ def mailbox():
                     pass
         except Exception as error:
             log('mailbox:', type(error).__name__, str(error)[:160])
+
+
+letter_errors = {}   # uid -> faults of the letter itself (not of IMAP or Telegram), since this start
 
 
 # -- Rate limits (salted hashes of IPs, in memory only) -------------------------
@@ -1431,10 +1574,163 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, {'id': mid, 't': now})
 
 
+# -- Watchdog: a stuck part restarts the whole service, and the owner hears of it -------
+#
+# Each loop marks the time of its turn. If one is silent too long, or the web part stops answering, the process ends
+# and systemd starts it again (Restart=always), so nothing stays broken unseen as on 2026-12-16. While all is well
+# the watchdog tells systemd so (WatchdogSec in the unit): a process frozen as a whole is killed and restarted too.
+
+LIMITS = {'updates': 600,     # a long poll is 50 s; one answer with a 20 MB file may take ~3 min
+          'sender': 900,      # 30 s nap; one message: a photo upload, then as a file, 180 s each
+          'mailbox': 900}     # a minute's nap, IMAP steps of up to 60 s; one letter may go on to Telegram
+beats = {}
+current = {}       # loop name -> 'kind:key' of the item it works on
+BLAMED = os.path.join(os.path.dirname(DB_PATH), 'hung-items.json')   # item -> how often the service hung on it
+busy = {}          # thread name -> start of its current Telegram call. Timeouts there are per socket step, not for a
+NET_GRACE = 1800   # whole transfer: a slow 20 MB file is work, not a hang (up to half an hour)
+RESTART_NOTE = os.path.join(os.path.dirname(DB_PATH), 'restart-reason')
+RESTART_TOLD = os.path.join(os.path.dirname(DB_PATH), 'restart-told')
+
+
+def beat(name):
+    beats[name] = time.time()
+
+
+def working(name, kind=None, key=None):
+    """What a loop is busy with now (or nothing): if the watchdog finds that loop stuck, this item is to blame."""
+    if kind:
+        current[name] = f'{kind}:{key}'
+    else:
+        current.pop(name, None)
+
+
+def blamed():
+    try:
+        with open(BLAMED, encoding='utf-8') as source:
+            return json.load(source)
+    except (OSError, ValueError):
+        return {}
+
+
+def hung(kind, key):
+    """True when the service hung twice on this very item: then it is skipped, so it cannot keep the chat
+    restarting for ever. Only a hang of the loop working on it counts: not other restarts, not a deploy."""
+    return blamed().get(f'{kind}:{key}', 0) >= 2
+
+
+def sd_notify(message):
+    address = os.environ.get('NOTIFY_SOCKET')
+    if not address:
+        return
+    if address.startswith('@'):
+        address = '\0' + address[1:]
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
+            sock.connect(address)
+            sock.sendall(message.encode())
+    except OSError as error:
+        log('sd_notify:', error)
+
+
+def restart(reason, stuck=()):
+    """Ends the process at once (other threads may hold locks: no database here); systemd starts it again in 5 s.
+    The items the stuck loops were working on are noted, so a twice-hung item is skipped next time."""
+    log('watchdog: restarting,', reason)
+    try:
+        counts = blamed()
+        for name in stuck:
+            if name in current:
+                counts[current[name]] = counts.get(current[name], 0) + 1
+        with open(BLAMED, 'w', encoding='utf-8') as note:
+            json.dump(dict(list(counts.items())[-50:]), note)
+        with open(RESTART_NOTE, 'w', encoding='utf-8') as note:
+            note.write(reason)
+    except Exception:
+        pass
+    os._exit(1)
+
+
+def web_answers():
+    connection = http.client.HTTPConnection('127.0.0.1', PORT, timeout=10)
+    try:
+        connection.request('GET', '/api/chat/push-key')
+        return connection.getresponse().status == 200
+    finally:
+        connection.close()
+
+
+def watchdog():
+    started = time.time()
+    misses = 0
+    while True:
+        time.sleep(30)
+        try:
+            now = time.time()
+            stuck = [name for name, limit in LIMITS.items()
+                     if now - beats.get(name, started) > limit and not now - busy.get(name, 0) < NET_GRACE]
+            try:
+                q('SELECT 1')
+                healthy = web_answers()
+            except Exception as error:
+                log('watchdog:', type(error).__name__, error)
+                healthy = False
+            misses = 0 if healthy else misses + 1
+            if misses >= 3:   # a minute and a half of no answers, not one slow moment
+                stuck.append('веб-часть (сайт не получает ответов)')
+            if stuck:
+                restart('завис ' + ', '.join(stuck), stuck)
+            sd_notify('WATCHDOG=1')
+        except Exception as error:   # the watchdog itself must not die either
+            log('watchdog:', type(error).__name__, error)
+
+
+def thread_died(args):
+    """A long-lived thread must never end: if one does anyway, restart everything."""
+    log('thread died:', args.thread.name if args.thread else '?', args.exc_type.__name__, no_token(args.exc_value))
+    if args.thread and args.thread.name in LIMITS:
+        restart(f'упал поток {args.thread.name}: {args.exc_type.__name__}', [args.thread.name])
+
+
+def tell_restart():
+    """After a restart by the watchdog: one line to the owner (at most once an hour, if it keeps happening)."""
+    try:
+        with open(RESTART_NOTE, encoding='utf-8') as note:
+            reason = note.read().strip()
+    except OSError:
+        return
+    try:
+        told = os.path.getmtime(RESTART_TOLD)
+    except OSError:
+        told = 0
+    if time.time() - told < 3600:
+        log('restart not told (told within the hour):', reason)
+        os.remove(RESTART_NOTE)
+        return
+    for _ in range(30):   # Telegram may be the reason: keep trying for a while
+        try:
+            say(f'⚠️ Чат на сайте перезапустился сам: {reason}.\n'
+                'Ответы, отправленные в это время, бот заберёт сам (Telegram хранит их сутки).')
+            break
+        except RuntimeError as error:
+            log('restart note:', error)
+            time.sleep(60)
+    else:
+        return
+    try:
+        os.remove(RESTART_NOTE)
+        with open(RESTART_TOLD, 'w'):
+            pass
+        os.utime(RESTART_TOLD)
+    except OSError:
+        pass
+
+
 if __name__ == '__main__':
+    threading.excepthook = thread_died
     geo_open()
-    threading.Thread(target=updates, daemon=True).start()
-    threading.Thread(target=sender, daemon=True).start()
-    threading.Thread(target=mailbox, daemon=True).start()
+    for target in (updates, sender, mailbox):
+        threading.Thread(target=target, name=target.__name__, daemon=True).start()
+    threading.Thread(target=watchdog, name='watchdog', daemon=True).start()
+    threading.Thread(target=tell_restart, name='tell_restart', daemon=True).start()
     log(f'somov-chat on 127.0.0.1:{PORT}')
     ThreadingHTTPServer(('127.0.0.1', PORT), Handler).serve_forever()

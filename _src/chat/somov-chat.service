@@ -2,6 +2,8 @@
 Description=somov.org site chat (messages relayed to Telegram)
 After=network-online.target
 Wants=network-online.target
+# never give up restarting (the default stops after 5 starts in 10 s)
+StartLimitIntervalSec=0
 
 [Service]
 EnvironmentFile=/etc/somov-chat.env
@@ -10,6 +12,8 @@ DynamicUser=yes
 StateDirectory=somov-chat
 Restart=always
 RestartSec=5
+# server.py says WATCHDOG=1 every 30 s while all its parts work; silent 3 min = frozen, killed and restarted
+WatchdogSec=180
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
