@@ -2041,8 +2041,9 @@ p { text-wrap: pretty; }
 }
 
 /* -- Lists: Ghost Spectre, the archive, Settings, tweak pages ------------- */
-.page .rows { padding-inline: 16px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; overflow: visible; isolation: isolate; }
-.page :is(.row, .item, .related) { position: relative; padding-inline: 0; }
+.page .rows { border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; overflow: visible; isolation: isolate; }
+/* the inset is on the rows, so every hairline (between rows and under the list) runs the same full width */
+.page :is(.row, .item, .related) { position: relative; padding-inline: 16px; }
 .page :is(.row, .item, .related) + :is(.row, .item, .related) { border-top: 1px solid var(--hairline); }
 .page .item { padding-block: 22px; }
 .page .row { padding-block: 20px; }
@@ -2050,7 +2051,7 @@ p { text-wrap: pretty; }
 .page .group-title { margin-bottom: 4px; font-size: 1.5rem; letter-spacing: -.015em; }
 /* a soft fill a touch wider than the row: on hover, when a control inside has the keyboard focus, and on arrival
    by a link to the row (#recommended, #featured) */
-.page :is(.row, .item, .related)::before { content: ""; position: absolute; inset: 0 -16px; z-index: -1; border-radius: 12px; background: var(--surface); opacity: 0; transition: opacity var(--ease); }
+.page :is(.row, .item, .related)::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background: var(--surface); opacity: 0; transition: opacity var(--ease); }
 .page :is(.row, .item, .related):is(:hover, :focus-within, :target)::before { opacity: 1; }
 @media (hover: none) { .page :is(.row, .item, .related):not(:target)::before { display: none; } }
 .page :is(.row, .item) { scroll-margin-top: 140px; }
@@ -2059,6 +2060,11 @@ p { text-wrap: pretty; }
 .page .related:hover .icon { transform: translateX(3px); color: var(--text); }
 .page .item:target { background: none; }
 .page .item:target .item-title { color: var(--accent-text); }
+/* Phones: no inset in lists and tweak blocks, the narrow screen needs the width for the words */
+@media (max-width: 720px) {
+  .page :is(.row, .item, .related) { padding-inline: 0; }
+  .page :is(.row, .item, .related)::before { inset: 0 -16px; }
+}
 
 /* Ghost Spectre: a build past its end of servicing steps back, badge and button too; the recommended build
    carries the page's one blue button (build.mjs) */
@@ -2087,6 +2093,7 @@ p { text-wrap: pretty; }
 
 /* -- Tweak pages and Support --------------------------------------------- */
 .page .tweak-card { padding: 24px 16px; border: 0; border-block: 1px solid var(--hairline); border-radius: 0; background: none; }
+@media (max-width: 720px) { .page .tweak-card { padding-inline: 0; } }   /* phones: the width goes to the words */
 .page .support-grid { gap: 0 48px; border-block: 1px solid var(--hairline); }
 .page .support-card { padding: 28px 0; border: 0; border-radius: 0; background: none; }
 .page .support-card.crypto { border-top: 1px solid var(--hairline); }
