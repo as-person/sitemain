@@ -38,7 +38,7 @@ export function buildToolboxFeed(settings, { cdn, site }) {
 export function writeToolboxFeed(root, settings, options) {
   const dir = join(root, 'toolbox');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'items.json'), JSON.stringify(buildToolboxFeed(settings, options), null, 1) + '\n');
+  writeIfChanged(join(dir, 'items.json'), JSON.stringify(buildToolboxFeed(settings, options), null, 1) + '\n');
 
   // version.json: what the installed toolboxes compare against; the hash guards the self-update
   const scriptPath = join(dir, 'somov-toolbox.ps1');
@@ -46,10 +46,35 @@ export function writeToolboxFeed(root, settings, options) {
   const script = readFileSync(scriptPath);
   const version = script.toString('utf8').match(/\$ToolboxVersion = '([\d.]+)'/)?.[1];
   if (!version) throw new Error('somov-toolbox.ps1: $ToolboxVersion not found');
-  writeFileSync(join(dir, 'version.json'), JSON.stringify({ version, sha256: createHash('sha256').update(script).digest('hex') }) + '\n');
+  writeIfChanged(join(dir, 'version.json'), JSON.stringify({ version, sha256: createHash('sha256').update(script).digest('hex') }) + '\n');
 
   // The zip for the site download: Windows' own tar makes real zip files (Git's tar does not)
+  // Made again only when a file in it changed: tar stores each file's last-access time, which every build moves
+  // (the script is read for its hash), so a fresh zip always differed and went into every commit with nothing new
   const zip = join(dir, 'somov-toolbox.zip');
+  const files = ['somov-toolbox.ps1', 'Start somov Toolbox.cmd', 'items.json'];
+  if (zipHolds(zip, dir, files)) return;
   rmSync(zip, { force: true });
-  execFileSync('C:/Windows/System32/tar.exe', ['-a', '-c', '-f', zip, '-C', dir, 'somov-toolbox.ps1', 'Start somov Toolbox.cmd', 'items.json']);
+  execFileSync('C:/Windows/System32/tar.exe', ['-a', '-c', '-f', zip, '-C', dir, ...files]);
+}
+
+// Rewriting an unchanged file gives it a new time, and tar puts that time into the zip: the zip then changed on
+// every build and went into every commit with nothing new in it. Same content: the file (and its time) stays.
+function writeIfChanged(path, text) {
+  if (existsSync(path) && readFileSync(path, 'utf8') === text) return;
+  writeFileSync(path, text);
+}
+
+// True when the zip already holds exactly these files with exactly their current bytes
+function zipHolds(zip, dir, files) {
+  if (!existsSync(zip)) return false;
+  try {
+    const tar = 'C:/Windows/System32/tar.exe';
+    const listed = execFileSync(tar, ['-t', '-f', zip], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+    if (listed.length !== files.length || !files.every(name => listed.includes(name))) return false;
+    return files.every(name => execFileSync(tar, ['-x', '-O', '-f', zip, name], { maxBuffer: 64 * 1024 * 1024 })
+      .equals(readFileSync(join(dir, name))));
+  } catch {
+    return false;   // unreadable: make it again
+  }
 }
