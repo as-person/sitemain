@@ -107,6 +107,11 @@ Describe 'script windows (1.0.2)' {
     $r.Ok | Should Be $false
     $r.Message | Should Not Match '1073741510'
   }
+  It 'DirectX: 0xAA...... from a Microsoft IExpress package is a success, other negative codes are errors' {
+    foreach ($code in -1442840576, -1442840575, -1442840574) { (Get-ExitResult ([pscustomobject]@{ ExitCode = $code }) 0, 3010, 1641).Ok | Should Be $true }
+    foreach ($code in -2147467259, -1, -1442840320) { (Get-ExitResult ([pscustomobject]@{ ExitCode = $code }) 0, 3010, 1641).Ok | Should Be $false }
+    (Get-ExitResult ([pscustomobject]@{ ExitCode = -1442840576 })).Ok | Should Be $false
+  }
   It 'script items run without the pause' {
     Mock Save-ToolboxFile { $Dest }
     Mock Start-Process { [pscustomobject]@{ ExitCode = 0 } }

@@ -2,7 +2,7 @@
 # Open source: https://somov.org/toolbox/  ·  Windows PowerShell 5.1, WPF.
 # Saved as UTF-8 with BOM: PowerShell 5.1 reads files without a BOM as ANSI and would garble Russian text.
 
-$ToolboxVersion = '1.0.4'
+$ToolboxVersion = '1.0.5'
 $FeedUrl = 'https://somov.org/toolbox/items.json'
 $InstallDir = Join-Path $env:ProgramData 'somov\Toolbox'
 
@@ -176,16 +176,10 @@ function T([string]$Key) { $Strings[$script:Lang][$Key] }
 # and any time by a click on the version number.
 $News = @{
   ru = @(
-    'Видно, как скачиваются программы: полоса, скорость и сколько осталось.'
-    'У каждого выбранного пункта своё состояние: в очереди, скачивается, устанавливается, готово.'
-    'Загрузку можно отменить, а после обрыва связи она продолжается с того же места.'
-    'Рядом с программами указан размер.'
+    'DirectX больше не показывает ошибку после удачной установки.'
   )
   en = @(
-    'Downloads are visible now: a progress bar, the speed and the time left.'
-    'Every selected item shows its state: waiting, downloading, installing, done.'
-    'A download can be cancelled, and after a lost connection it goes on from the same place.'
-    'Programs show their size.'
+    'DirectX no longer shows an error after a successful installation.'
   )
 }
 
@@ -317,6 +311,8 @@ function Start-ToolboxCmd([string]$Path, [string]$WorkingDirectory, [switch]$NoP
 function Get-ExitResult($Process, [int[]]$OkCodes = @(0)) {
   $code = [int]$Process.ExitCode
   if ($code -eq -1073741510) { return @{ Ok = $false; Message = T 'WindowClosed' } }   # 0xC000013A: closed with the cross
+  # Installers made with Microsoft's IExpress (DirectX) answer 0xAA000000 + flags: done; bit 1 = restart needed
+  if ($OkCodes -contains 3010 -and ('{0:X8}' -f $code) -match '^AA00000[0-7]$') { return @{ Ok = $true; Message = T 'Done' } }
   if ($code -in $OkCodes) { @{ Ok = $true; Message = T 'Done' } } else { @{ Ok = $false; Message = "$(T 'Failed'): exit code $code" } }
 }
 
