@@ -767,71 +767,12 @@
     languageListeners.push(showImage);
   }
 
-  /* Build page: screenshot lightbox on a native dialog */
-  const lightbox = $('#lightbox');
-  if (lightbox && lightbox.showModal) {
-    let shots = [];
-    const image = $('img', lightbox);
-    const counter = $('.lb-count', lightbox);
-    let current = 0;
-
-    // Full-size screenshots that are downloaded and decoded, by URL.
-    const ready = new Set();
-    const loading = new Map();
-    function preload(url) {
-      if (ready.has(url)) return Promise.resolve();
-      if (!loading.has(url)) {
-        const loader = new Image();
-        loader.src = url;
-        loading.set(url, loader.decode().then(() => { ready.add(url); }).finally(() => loading.delete(url)));
-      }
-      return loading.get(url);
-    }
-
-    function show(index) {
-      resetZoom();
-      current = (index + shots.length) % shots.length;
-      const url = shots[current].href;
-      const thumb = $('img', shots[current]);
-      image.alt = thumb.alt;
-      // Fixed proportions, so swapping the thumbnail for the full size does not change the size on screen.
-      image.style.setProperty('--ar', thumb.getAttribute('width') / thumb.getAttribute('height'));
-      counter.textContent = (current + 1) + ' / ' + shots.length;
-      if (ready.has(url)) {
-        image.src = url;
-      } else {
-        // Show the thumbnail the page already has at once, then swap in the full size when it is ready.
-        image.src = thumb.currentSrc || thumb.src;
-        preload(url).then(() => {
-          if (shots[current] && shots[current].href === url) image.src = url;
-        }).catch(() => {
-          if (shots[current] && shots[current].href === url) image.src = url;
-        });
-      }
-      // Fetch the neighbours too, so browsing on does not wait.
-      [current + 1, current - 1].forEach(i => preload(shots[(i + shots.length) % shots.length].href).catch(() => {}));
-    }
-
-    // Each image language has its own gallery; browse only the one that was clicked.
-    $$('.shot').forEach(shot => shot.addEventListener('click', event => {
-      event.preventDefault();
-      shots = $$('.shot', shot.closest('.gallery'));
-      show(shots.indexOf(shot));
-      lightbox.showModal();
-    }));
-    $('.lb-close', lightbox).addEventListener('click', () => lightbox.close());
-    $('.lb-prev', lightbox).addEventListener('click', () => show(current - 1));
-    $('.lb-next', lightbox).addEventListener('click', () => show(current + 1));
-    lightbox.addEventListener('click', event => {
-      if (event.target === lightbox) lightbox.close();
-    });
-    lightbox.addEventListener('keydown', event => {
-      if (event.key === 'ArrowLeft') show(current - 1);
-      if (event.key === 'ArrowRight') show(current + 1);
-    });
-
-    // Gestures on the screenshot, not the page. Touch: swipe left or right to browse, up or down to close,
-    // pinch or double-tap to zoom, drag to move a zoomed screenshot. Mouse: click or wheel to zoom, drag to move.
+  /* A picture on the whole screen: the screenshots of a build page and the photos in the chat (chat.js) share this.
+     `step(dir)` shows the next (1) or previous (-1) picture, `canStep(dir)` says if there is one (no canStep: always),
+     `leave()` closes the dialog after a swipe up or down. */
+  function photoGestures(lightbox, image, { step: stepTo, canStep, leave }) {
+    // Gestures on the picture, not the page. Touch: swipe left or right to browse, up or down to close,
+    // pinch or double-tap to zoom, drag to move a zoomed picture. Mouse: click or wheel to zoom, drag to move.
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const EASE = '220ms cubic-bezier(.2, 0, 0, 1)';
     const MAX_ZOOM = 4;
@@ -846,7 +787,8 @@
 
     function setDrag(x, y, fade) {
       image.style.translate = x + 'px ' + y + 'px';
-      lightbox.style.backgroundColor = fade === undefined ? '' : 'rgb(8 9 12 / ' + (0.94 * fade).toFixed(3) + ')';
+      if (fade === undefined) lightbox.style.removeProperty('--fade');   // how dark the backdrop is: see site.css
+      else lightbox.style.setProperty('--fade', fade.toFixed(3));
     }
     function animate(apply, done) {
       const ms = reduceMotion.matches ? 0 : 220;
@@ -861,7 +803,7 @@
     function resetDrag() {
       image.style.transition = lightbox.style.transition = '';
       image.style.translate = image.style.opacity = '';
-      lightbox.style.backgroundColor = '';
+      lightbox.style.removeProperty('--fade');
     }
 
     function applyZoom() {
@@ -878,7 +820,7 @@
       const r = image.getBoundingClientRect();
       return { cx: r.left + r.width / 2 - zoom.x, cy: r.top + r.height / 2 - zoom.y, w: r.width / zoom.s, h: r.height / zoom.s };
     }
-    // A zoomed screenshot moves only as far as its edges reach the edges of the screen.
+    // A zoomed picture moves only as far as its edges reach the edges of the screen.
     function clampPan(base) {
       const mx = Math.max(0, (base.w * zoom.s - window.innerWidth) / 2);
       const my = Math.max(0, (base.h * zoom.s - window.innerHeight) / 2);
@@ -939,8 +881,8 @@
 
     lightbox.addEventListener('pointerdown', event => {
       lastPointerType = event.pointerType;
-      if (event.target.closest('.lb-btn')) return;
-      // The mouse drags only a zoomed screenshot; browsing is on the buttons and arrow keys.
+      if (event.target.closest('button, a')) return;
+      // The mouse drags only a zoomed picture; browsing is on the buttons and arrow keys.
       if (event.pointerType === 'mouse' && (event.button !== 0 || zoom.s === 1)) return;
       if (event.pointerType === 'mouse') event.preventDefault();
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -996,21 +938,26 @@
       }
     }
 
+    let awaySide = 1;
+    function flyAway(done) {
+      animate(() => { setDrag(0, awaySide * window.innerHeight, 0); image.style.opacity = '0'; }, done);
+    }
+
     function endSwipe(event, g) {
       const { axis, dx, dy, t } = g;
       const distance = axis === 'x' ? dx : dy;
       const speed = Math.abs(distance) / Math.max(1, event.timeStamp - t);
       const passed = event.type === 'pointerup' && (Math.abs(distance) > 60 || (speed > 0.5 && Math.abs(distance) > 20));
-      if (!passed) return animate(() => setDrag(0, 0));
+      const step = dx < 0 ? 1 : -1;
+      if (!passed || (axis === 'x' && canStep && !canStep(step))) return animate(() => setDrag(0, 0));
       if (axis === 'y') {
-        const away = (dy > 0 ? 1 : -1) * window.innerHeight;
-        return animate(() => { setDrag(0, away, 0); image.style.opacity = '0'; }, () => lightbox.close());
+        awaySide = dy > 0 ? 1 : -1;
+        return leave();
       }
       // The next image comes in from the side the finger moved away from.
-      const step = dx < 0 ? 1 : -1;
       animate(() => { setDrag(-step * window.innerWidth, 0); image.style.opacity = '0'; }, () => {
         image.style.transition = 'none';
-        show(current + step);
+        stepTo(step);
         setDrag(step * 60, 0);
         image.offsetWidth; // apply the start position before animating in
         animate(() => { setDrag(0, 0); image.style.opacity = ''; });
@@ -1024,7 +971,7 @@
         swallowClick();
         lastTap = null;
         settleZoom(g.base);
-        // One finger still down: it goes on moving the zoomed screenshot.
+        // One finger still down: it goes on moving the zoomed picture.
         const [rest] = Array.from(pointers.entries());
         gesture = null;
         if (rest && zoom.s > 1.02) {
@@ -1046,7 +993,7 @@
     lightbox.addEventListener('pointercancel', endPointer);
 
     // Mouse: a click zooms in at the cursor and the next click back out; the wheel zooms smoothly.
-    // A drag of a zoomed screenshot is not a click: the capture listener below swallows it.
+    // A drag of a zoomed picture is not a click: the capture listener below swallows it.
     image.addEventListener('click', event => {
       if ((event.pointerType || lastPointerType) === 'mouse') toggleZoom(event.clientX, event.clientY);
     });
@@ -1060,6 +1007,76 @@
     lightbox.addEventListener('click', event => {
       if (suppressClick) event.stopImmediatePropagation();
     }, true);
+    return { resetZoom, resetDrag, flyAway };
+  }
+
+  /* Build page: screenshot lightbox on a native dialog */
+  const lightbox = $('#lightbox');
+  if (lightbox && lightbox.showModal) {
+    let shots = [];
+    const image = $('img', lightbox);
+    const counter = $('.lb-count', lightbox);
+    let current = 0;
+
+    // Full-size screenshots that are downloaded and decoded, by URL.
+    const ready = new Set();
+    const loading = new Map();
+    function preload(url) {
+      if (ready.has(url)) return Promise.resolve();
+      if (!loading.has(url)) {
+        const loader = new Image();
+        loader.src = url;
+        loading.set(url, loader.decode().then(() => { ready.add(url); }).finally(() => loading.delete(url)));
+      }
+      return loading.get(url);
+    }
+
+    function show(index) {
+      gestures.resetZoom();
+      current = (index + shots.length) % shots.length;
+      const url = shots[current].href;
+      const thumb = $('img', shots[current]);
+      image.alt = thumb.alt;
+      // Fixed proportions, so swapping the thumbnail for the full size does not change the size on screen.
+      image.style.setProperty('--ar', thumb.getAttribute('width') / thumb.getAttribute('height'));
+      counter.textContent = (current + 1) + ' / ' + shots.length;
+      if (ready.has(url)) {
+        image.src = url;
+      } else {
+        // Show the thumbnail the page already has at once, then swap in the full size when it is ready.
+        image.src = thumb.currentSrc || thumb.src;
+        preload(url).then(() => {
+          if (shots[current] && shots[current].href === url) image.src = url;
+        }).catch(() => {
+          if (shots[current] && shots[current].href === url) image.src = url;
+        });
+      }
+      // Fetch the neighbours too, so browsing on does not wait.
+      [current + 1, current - 1].forEach(i => preload(shots[(i + shots.length) % shots.length].href).catch(() => {}));
+    }
+
+    // Each image language has its own gallery; browse only the one that was clicked.
+    $$('.shot').forEach(shot => shot.addEventListener('click', event => {
+      event.preventDefault();
+      shots = $$('.shot', shot.closest('.gallery'));
+      show(shots.indexOf(shot));
+      lightbox.showModal();
+    }));
+    $('.lb-close', lightbox).addEventListener('click', () => lightbox.close());
+    $('.lb-prev', lightbox).addEventListener('click', () => show(current - 1));
+    $('.lb-next', lightbox).addEventListener('click', () => show(current + 1));
+    lightbox.addEventListener('click', event => {
+      if (event.target === lightbox) lightbox.close();
+    });
+    lightbox.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+
+    const gestures = photoGestures(lightbox, image, {
+      step: dir => show(current + dir),
+      leave: () => gestures.flyAway(() => lightbox.close()),
+    });
   }
 
   /* Build page: on small screens, the download bar is shown whenever the panel's Download button is out of sight:
@@ -1125,7 +1142,7 @@
      the unread badge needs it) or when the address ends in #chat, otherwise on the first press of a Chat link. */
   const chatOpeners = $$('[data-chat-open]');
   if (chatOpeners.length && root.dataset.chat) {
-    window.siteChat = { $, $$, root, currentLang, languageListeners, showToast, t };
+    window.siteChat = { $, $$, root, currentLang, languageListeners, showToast, t, photoGestures };
     let chatLoading = null;
     const loadChat = () => chatLoading || (chatLoading = new Promise((resolve, reject) => {
       const script = document.createElement('script');

@@ -3,14 +3,14 @@
 (function () {
   'use strict';
 
-  const { $, $$, root, currentLang, languageListeners, showToast, t } = window.siteChat;
+  const { $, $$, root, currentLang, languageListeners, showToast, t, photoGestures } = window.siteChat;
 
   /* Chat with the author: messages go to dl.somov.org (_src/chat/server.py), a Telegram bot brings them to the
      owner, and his Telegram replies come back here. A visitor is a random id kept in this browser. */
   const CHAT = 'https://dl.somov.org/api/chat';
   const CHAT_TEXT = {
-    en: { title: 'somov', sub: 'ask a question', contact: 'Your email for a reply', placeholder: 'Message', send: 'Send', close: 'Close', today: 'Today', yesterday: 'Yesterday', failed: 'Not sent. Tap to retry', limit: 'Too many messages. Try again a bit later.', attach: 'Attach a photo or file', tooLarge: 'The file is larger than 10 MB', kb: 'KB', mb: 'MB', notify: 'Let me know when the answer comes', notifyHint: 'A notification will come even if the site is closed', pushOn: 'Notifications are on', pushDenied: 'Notifications are blocked in the browser settings', pushFailed: 'Could not turn notifications on', contactToggle: 'Email for a reply', contactSave: 'Save', contactHide: 'Hide', contactSaved: 'Letter sent — confirm your email', contactRemoved: 'Contact removed', contactLater: 'The contact will go with your first message', contactFailed: 'Could not save the contact', pushOnHint: 'Notifications are on. They can be turned off in the browser settings', unread: 'New answers', introHead: 'Ask a question and we will answer here.', introText: 'If you close the site, the answer is easy to miss. Leave your email and *confirm it* from the letter — we will send the answer there too.', introButton: 'Leave your email', contactBad: 'This does not look like an email', verifyTitle: 'Confirm your email', verifyWhere: 'The link is in the letter to {email}.', verifyElse: '*Until you confirm it*, the answer comes only here.', introVerified: 'Your email {email} is confirmed. Now *write your question* — the answer comes here and to your email.', introSaved: 'Your email {email} is saved. Now *write your question* — the answer comes here, and once the email is confirmed, there too.', introChange: 'Change the email' },
-    ru: { title: 'somov', sub: 'задайте вопрос', contact: 'Ваша почта для ответа', placeholder: 'Сообщение', send: 'Отправить', close: 'Закрыть', today: 'Сегодня', yesterday: 'Вчера', failed: 'Не отправлено. Нажмите, чтобы повторить', limit: 'Слишком много сообщений. Попробуйте чуть позже.', attach: 'Прикрепить фото или файл', tooLarge: 'Файл больше 10 МБ', kb: 'КБ', mb: 'МБ', notify: 'Сообщить, когда придёт ответ', notifyHint: 'Уведомление придёт, даже если сайт будет закрыт', pushOn: 'Уведомления включены', pushDenied: 'Уведомления запрещены в настройках браузера', pushFailed: 'Не удалось включить уведомления', contactToggle: 'Почта для ответа', contactSave: 'Сохранить', contactHide: 'Скрыть', contactSaved: 'Письмо отправлено — подтвердите почту', contactRemoved: 'Контакт удалён', contactLater: 'Контакт уйдёт вместе с первым сообщением', contactFailed: 'Не удалось сохранить контакт', pushOnHint: 'Уведомления включены. Выключить их можно в настройках браузера', unread: 'Новые ответы', introHead: 'Напишите вопрос — мы ответим здесь.', introText: 'Если закроете сайт, ответ легко пропустить. Оставьте почту и *подтвердите её* по ссылке из письма — продублируем ответ туда.', introButton: 'Оставить почту', contactBad: 'Это не похоже на адрес почты', verifyTitle: 'Подтвердите почту', verifyWhere: 'Ссылка — в письме на {email}.', verifyElse: '*Без подтверждения* ответ придёт только сюда.', introVerified: 'Почта {email} подтверждена. Теперь *напишите вопрос* — ответ придёт сюда и на почту.', introSaved: 'Почта {email} сохранена. Теперь *напишите вопрос* — ответ придёт сюда, а после подтверждения почты и туда.', introChange: 'Изменить почту' },
+    en: { photo: 'Photo', you: 'You', download: 'Download', prev: 'Previous photo', next: 'Next photo', title: 'somov', sub: 'ask a question', contact: 'Your email for a reply', placeholder: 'Message', send: 'Send', close: 'Close', today: 'Today', yesterday: 'Yesterday', failed: 'Not sent. Tap to retry', limit: 'Too many messages. Try again a bit later.', attach: 'Attach a photo or file', tooLarge: 'The file is larger than 10 MB', kb: 'KB', mb: 'MB', notify: 'Let me know when the answer comes', notifyHint: 'A notification will come even if the site is closed', pushOn: 'Notifications are on', pushDenied: 'Notifications are blocked in the browser settings', pushFailed: 'Could not turn notifications on', contactToggle: 'Email for a reply', contactSave: 'Save', contactHide: 'Hide', contactSaved: 'Letter sent — confirm your email', contactRemoved: 'Contact removed', contactLater: 'The contact will go with your first message', contactFailed: 'Could not save the contact', pushOnHint: 'Notifications are on. They can be turned off in the browser settings', unread: 'New answers', introHead: 'Ask a question and we will answer here.', introText: 'If you close the site, the answer is easy to miss. Leave your email and *confirm it* from the letter — we will send the answer there too.', introButton: 'Leave your email', contactBad: 'This does not look like an email', verifyTitle: 'Confirm your email', verifyWhere: 'The link is in the letter to {email}.', verifyElse: '*Until you confirm it*, the answer comes only here.', introVerified: 'Your email {email} is confirmed. Now *write your question* — the answer comes here and to your email.', introSaved: 'Your email {email} is saved. Now *write your question* — the answer comes here, and once the email is confirmed, there too.', introChange: 'Change the email' },
+    ru: { photo: 'Фото', you: 'Вы', download: 'Скачать', prev: 'Предыдущее фото', next: 'Следующее фото', title: 'somov', sub: 'задайте вопрос', contact: 'Ваша почта для ответа', placeholder: 'Сообщение', send: 'Отправить', close: 'Закрыть', today: 'Сегодня', yesterday: 'Вчера', failed: 'Не отправлено. Нажмите, чтобы повторить', limit: 'Слишком много сообщений. Попробуйте чуть позже.', attach: 'Прикрепить фото или файл', tooLarge: 'Файл больше 10 МБ', kb: 'КБ', mb: 'МБ', notify: 'Сообщить, когда придёт ответ', notifyHint: 'Уведомление придёт, даже если сайт будет закрыт', pushOn: 'Уведомления включены', pushDenied: 'Уведомления запрещены в настройках браузера', pushFailed: 'Не удалось включить уведомления', contactToggle: 'Почта для ответа', contactSave: 'Сохранить', contactHide: 'Скрыть', contactSaved: 'Письмо отправлено — подтвердите почту', contactRemoved: 'Контакт удалён', contactLater: 'Контакт уйдёт вместе с первым сообщением', contactFailed: 'Не удалось сохранить контакт', pushOnHint: 'Уведомления включены. Выключить их можно в настройках браузера', unread: 'Новые ответы', introHead: 'Напишите вопрос — мы ответим здесь.', introText: 'Если закроете сайт, ответ легко пропустить. Оставьте почту и *подтвердите её* по ссылке из письма — продублируем ответ туда.', introButton: 'Оставить почту', contactBad: 'Это не похоже на адрес почты', verifyTitle: 'Подтвердите почту', verifyWhere: 'Ссылка — в письме на {email}.', verifyElse: '*Без подтверждения* ответ придёт только сюда.', introVerified: 'Почта {email} подтверждена. Теперь *напишите вопрос* — ответ придёт сюда и на почту.', introSaved: 'Почта {email} сохранена. Теперь *напишите вопрос* — ответ придёт сюда, а после подтверждения почты и туда.', introChange: 'Изменить почту' },
   };
   const openers = $$('[data-chat-open]');
   if (openers.length) {
@@ -67,6 +67,7 @@
       const list = $('.chat-list', panel);
       const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
       list.textContent = '';
+      photoThumbs.clear();
       let day = '';
       // What the visitor should know: the answer comes here, and a contact keeps it from being missed
       if (!hasContact && !savedContact()) list.append(introNode());
@@ -376,6 +377,15 @@
         img.src = file.local || fileUrl(file);
         if (stick) img.addEventListener('load', () => { const list = $('.chat-list', panel); list.scrollTop = list.scrollHeight; });
         link.append(img);
+        if (m === shown) img.style.visibility = 'hidden';   // it is on the whole screen now (see the photo viewer)
+        // Ctrl+click and the middle button still open the picture in a tab; a failed one is sent again on a click
+        link.addEventListener('click', event => {
+          if (m.state === 'failed' || event.ctrlKey || event.metaKey || event.shiftKey || (img.complete && !img.naturalWidth)) return;
+          event.preventDefault();
+          openPhoto(m);
+        });
+        if (!file.id) { link.tabIndex = 0; link.setAttribute('role', 'button'); }
+        photoThumbs.set(m, link);
       } else {
         link.className = 'chat-file';
         if (file.id) link.download = file.name;
@@ -393,6 +403,172 @@
       }
       return link;
     }
+
+    /* Photo viewer: a photo grows out of its bubble to the whole screen and flies back into it. Zoom, swipes and
+       drags are the same as for the screenshots of a build page (photoGestures in site.js). */
+    const photoThumbs = new Map();   // message -> the link with its picture in the chat
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let viewer = null;
+    let shown = null;                // the message whose photo is open
+    const photos = () => messages.filter(m => m.file && m.file.image && m.state !== 'failed');
+    const photoAt = dir => { const all = photos(); return all[all.indexOf(shown) + dir]; };
+    const thumbOf = m => { const link = photoThumbs.get(m); return link && link.isConnected ? $('img', link) : null; };
+
+    function buildViewer() {
+      const el = document.createElement('dialog');
+      el.className = 'photo-view';
+      const svg = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+      el.innerHTML = `<div class="pv-back" aria-hidden="true"><img class="pv-glow" alt=""></div>
+        <img class="pv-photo" alt="">
+        <div class="pv-who"><b></b><span></span></div>
+        <button type="button" class="pv-btn pv-close">${svg('<path d="M18 6 6 18M6 6l12 12"/>')}</button>
+        <button type="button" class="pv-btn pv-prev">${svg('<path d="m15 18-6-6 6-6"/>')}</button>
+        <button type="button" class="pv-btn pv-next">${svg('<path d="m9 18 6-6-6-6"/>')}</button>
+        <a class="pv-save">${svg('<g class="pv-arrow"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/></g><path d="M5 20h14"/>')}<b></b><span></span></a>`;
+      document.body.append(el);
+      const image = $('.pv-photo', el);
+      viewer = {
+        el, image, closing: false,
+        gestures: photoGestures(el, image, { step: stepPhoto, canStep: dir => !!photoAt(dir), leave: closePhoto }),
+      };
+      image.addEventListener('load', () => fitPhoto(image));
+      $('.pv-close', el).addEventListener('click', closePhoto);
+      $('.pv-prev', el).addEventListener('click', () => stepPhoto(-1, true));
+      $('.pv-next', el).addEventListener('click', () => stepPhoto(1, true));
+      el.addEventListener('click', event => { if (!event.target.closest('.pv-photo, .pv-who, button, a')) closePhoto(); });
+      el.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') stepPhoto(-1, true);
+        if (event.key === 'ArrowRight') stepPhoto(1, true);
+      });
+      el.addEventListener('cancel', event => { event.preventDefault(); closePhoto(); });
+      el.addEventListener('close', () => { if (shown && !el.open) photoClosed(); });   // closed by the browser itself
+    }
+
+    function fitPhoto(source) {
+      viewer.image.style.setProperty('--w', source.naturalWidth + 'px');
+      viewer.image.style.setProperty('--ar', source.naturalWidth / source.naturalHeight);
+    }
+
+    function showPhoto(m) {
+      const { el, image, gestures } = viewer;
+      gestures.resetZoom();
+      const before = shown && thumbOf(shown);
+      if (before) before.style.visibility = '';
+      shown = m;
+      const thumb = thumbOf(m);
+      const file = m.file;
+      image.src = $('.pv-glow', el).src = file.local || fileUrl(file);
+      image.alt = file.name;
+      // Still loading: the photo fits itself to the screen when it comes (the `load` listener in buildViewer)
+      if (thumb && thumb.naturalWidth) fitPhoto(thumb);
+      if (thumb) thumb.style.visibility = 'hidden';
+      const all = photos();
+      $('.pv-who b', el).textContent = m.owner ? 'somov' : ct('you');
+      $('.pv-who span', el).textContent = `${dayOf(m.t)}, ${timeOf(m.t)}` + (all.length > 1 ? ` · ${all.indexOf(m) + 1} / ${all.length}` : '');
+      const save = $('.pv-save', el);
+      save.href = file.local || fileUrl(file) + '&download=1';
+      save.download = file.name;
+      $('b', save).textContent = ct('download');
+      $('span', save).textContent = sizeText(file.size);
+      $('.pv-prev', el).hidden = !photoAt(-1);
+      $('.pv-next', el).hidden = !photoAt(1);
+    }
+
+    function stepPhoto(dir, fade) {
+      const next = photoAt(dir);
+      if (!next || viewer.closing) return;
+      const focused = document.activeElement;
+      showPhoto(next);
+      if (focused && focused.hidden) $('.pv-close', viewer.el).focus();
+      if (fade && !calm.matches) viewer.image.animate({ opacity: [0, 1], scale: [.97, 1] }, { duration: 200, easing: 'ease-out' });
+    }
+
+    // Where the picture must be drawn to lie exactly on `rect` (the bubble, or where a finger has left it)
+    function placedOn(rect, base) {
+      return {
+        translate: `${rect.left + rect.width / 2 - base.left - base.width / 2}px ${rect.top + rect.height / 2 - base.top - base.height / 2}px`,
+        scale: String(rect.width / base.width),
+      };
+    }
+    const FLIGHT = { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+
+    function openPhoto(m) {
+      if (!viewer) buildViewer();
+      const { el, image } = viewer;
+      if (el.open) return;
+      const from = thumbOf(m).getBoundingClientRect();
+      [[el, 'photo'], [$('.pv-close', el), 'close'], [$('.pv-prev', el), 'prev'], [$('.pv-next', el), 'next']]
+        .forEach(([node, key]) => node.setAttribute('aria-label', ct(key)));
+      showPhoto(m);
+      el.showModal();
+      // A step in the browser history: "Back" on a phone closes the photo and leaves the chat open
+      history.pushState({ chat: true, photo: true }, '');
+      viewer.step = true;
+      if (calm.matches) return;
+      image.animate([placedOn(from, image.getBoundingClientRect()), { translate: '0px 0px', scale: '1' }], FLIGHT);
+      $('.pv-back', el).animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' });
+    }
+
+    // The photo's history step is taken back once: history.back() is not instant, the state stays for a moment
+    function dropStep() {
+      if (viewer.step && history.state && history.state.photo) history.back();
+      viewer.step = false;
+    }
+
+    function closePhoto() {
+      if (!viewer || !viewer.el.open || viewer.closing) return;
+      viewer.closing = true;
+      const { el, image, gestures } = viewer;
+      dropStep();
+      if (calm.matches) return photoClosed();
+      const back = $('.pv-back', el);
+      const shade = getComputedStyle(back).opacity;
+      const now = image.getBoundingClientRect();
+      [image, back].forEach(node => node.getAnimations().forEach(a => a.cancel()));   // closed while it was still opening
+      gestures.resetZoom();
+      gestures.resetDrag();
+      const base = image.getBoundingClientRect();
+      const thumb = thumbOf(shown);
+      const target = thumb && thumb.getBoundingClientRect();
+      const list = $('.chat-list', panel).getBoundingClientRect();
+      const visible = target && target.width && target.bottom > list.top && target.top < list.bottom;
+      const start = placedOn(now, base);
+      el.classList.add('is-leaving');
+      const flight = image.animate(visible
+        ? [start, placedOn(target, base)]
+        : [{ ...start, opacity: 1 }, { translate: start.translate, scale: String(now.width / base.width * .92), opacity: 0 }],
+      { ...FLIGHT, duration: visible ? 280 : 180, fill: 'forwards' });
+      const dim = back.animate({ opacity: [shade, 0] }, { duration: visible ? 260 : 180, easing: 'ease-out', fill: 'forwards' });
+      // A timer, not only the animation: a busy phone may stop drawing frames, and the photo must still close
+      const land = () => {
+        if (!viewer.closing) return;
+        clearTimeout(timer);
+        photoClosed();
+        flight.cancel();
+        dim.cancel();
+      };
+      const timer = setTimeout(land, 400);
+      flight.onfinish = land;
+    }
+
+    function photoClosed() {
+      const thumb = shown && thumbOf(shown);
+      const link = shown && photoThumbs.get(shown);
+      shown = null;
+      viewer.closing = false;
+      if (viewer.el.open) viewer.el.close();
+      viewer.el.classList.remove('is-leaving');
+      if (thumb) thumb.style.visibility = '';
+      if (link && link.isConnected) link.focus({ preventScroll: true });
+      dropStep();
+    }
+    window.addEventListener('popstate', () => {
+      const onPhoto = history.state && history.state.photo;
+      if (viewer && viewer.el.open) { if (!onPhoto) closePhoto(); }
+      else if (onPhoto) history.back();   // "Forward" to a photo that is closed
+    });
+    // The page was reloaded with a photo open: its history step goes, the chat's one stays
+    if (history.state && history.state.photo) history.back();
 
     function sendFile(m) {
       m.state = 'sending';

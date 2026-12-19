@@ -51,6 +51,29 @@
     {
       "build": "10",
       "version": "21H2",
+      "number": "19044.7850",
+      "date": {
+        "en": "November 2026",
+        "ru": "Ноябрь 2026"
+      },
+      "images": {
+        "en": {
+          "file": "en-us_windows_10_iot_enterprise_ltsc_2021_x64_19044.7850_by_somov.iso",
+          "size": 5206020096,
+          "btih": "e4e87b1ae04657b6c4a068b49b9e464e97782336",
+          "sha256": "8bfea0f005d7cd4e2e3e144952d3fcfeb80991afb26f10a14c88c74e8160f5f5"
+        },
+        "ru": {
+          "file": "ru-ru_windows_10_iot_enterprise_ltsc_2021_x64_19044.7850_by_somov.iso",
+          "size": 5173319680,
+          "btih": "6ff0c63b365f72facead5173b260a307912b98b5",
+          "sha256": "a88d2886eed9d67654033d2f22965817a2bfb5503abe0bbc5fdff6da9ceaab7f"
+        }
+      }
+    },
+    {
+      "build": "10",
+      "version": "21H2",
       "number": "19044.6456",
       "date": {
         "en": "October 2025",

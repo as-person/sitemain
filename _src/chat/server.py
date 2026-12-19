@@ -1472,7 +1472,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         # Pictures are shown; everything else is only ever downloaded, and nothing here can run as a page
         self.send_header('Content-Type', mime if image else 'application/octet-stream')
-        self.send_header('Content-Disposition', f"{'inline' if image else 'attachment'}; filename*=UTF-8''{quote(name)}")
+        shown = image and params.get('download') != '1'   # the Download button of the photo viewer asks for a file
+        self.send_header('Content-Disposition', f"{'inline' if shown else 'attachment'}; filename*=UTF-8''{quote(name)}")
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Security-Policy', "default-src 'none'; sandbox")
         self.send_header('Cache-Control', 'private, max-age=604800')
