@@ -2,6 +2,7 @@
 # Run: powershell -NoProfile -Command "Invoke-Pester _src/toolbox-tests/Update.Tests.ps1"
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 . (Join-Path $root 'toolbox\somov-toolbox.ps1')
+$WorkDir = Join-Path $env:TEMP 'somov-update-work'   # not the folder of a toolbox installed on this PC
 
 Describe 'Test-FileHash' {
   $f = Join-Path $env:TEMP 'somov-hash-test.txt'

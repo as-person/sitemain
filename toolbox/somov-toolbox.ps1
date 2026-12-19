@@ -2,7 +2,7 @@
 # Open source: https://somov.org/toolbox/  ·  Windows PowerShell 5.1, WPF.
 # Saved as UTF-8 with BOM: PowerShell 5.1 reads files without a BOM as ANSI and would garble Russian text.
 
-$ToolboxVersion = '1.0.2'
+$ToolboxVersion = '1.0.3'
 $FeedUrl = 'https://somov.org/toolbox/items.json'
 $InstallDir = Join-Path $env:ProgramData 'somov\Toolbox'
 
@@ -136,14 +136,14 @@ function T([string]$Key) { $Strings[$script:Lang][$Key] }
 # and any time by a click on the version number.
 $News = @{
   ru = @(
+    'Очистка временных файлов больше не заканчивается ложной ошибкой.'
     'Окна скриптов закрываются сами, нажимать клавишу больше не нужно.'
-    'Закрытое вручную окно больше не выглядит как непонятная ошибка с кодом.'
     'Порядок с выбором: видно, сколько отмечено в каждой вкладке, готовые пункты снимаются сами, есть кнопка «Снять всё».'
     'Для Windows 10 есть свои твики: чистая панель задач, тёмная тема, «Этот компьютер» на рабочем столе и другие.'
   )
   en = @(
+    'Cleaning temporary files no longer ends with a false error.'
     'Script windows close by themselves, no key press needed.'
-    'A window closed by hand no longer looks like an error with a strange code.'
     'Clear selection: every tab shows how many items are ticked, finished ones are unticked, and there is a Clear all button.'
     'Windows 10 has its own tweaks: clean taskbar, dark theme, This PC on the desktop and more.'
   )
@@ -151,7 +151,8 @@ $News = @{
 
 # ---------------------------------------------------------------- running items
 
-$WorkDir = Join-Path $env:TEMP 'somov-toolbox'
+# Not in %TEMP%: the "Clean temporary files" script empties that folder and deleted itself while running (exit code 1)
+$WorkDir = Join-Path $InstallDir 'work'
 $ArchiveDir = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\somov'
 
 function Save-ToolboxFile([string]$Url, [string]$Dest) {
@@ -768,10 +769,10 @@ function Update-Toolbox([string]$Target = (Join-Path $InstallDir 'somov-toolbox.
 }
 
 # True once after an update. The last version that ran is kept next to the script. Version 1.0.0 kept nothing:
-# after its update the downloaded file is still in $WorkDir, and it is this very script.
+# after its update the downloaded file is still in its folder in %TEMP%, and it is this very script.
 function Test-ToolboxUpdated(
   [string]$StatePath = (Join-Path $InstallDir 'last-version.txt'),
-  [string]$Downloaded = (Join-Path $WorkDir 'somov-toolbox.new.ps1'),
+  [string]$Downloaded = (Join-Path $env:TEMP 'somov-toolbox\somov-toolbox.new.ps1'),
   [string]$Self = $PSCommandPath
 ) {
   $updated = $false
@@ -810,6 +811,11 @@ function Install-ToolboxCopy([string]$From = $PSScriptRoot, [string]$To = $Insta
   $installed
 }
 
+# Downloads of the last time (installers, scripts) are not kept
+function Clear-ToolboxWork([string]$Path = $WorkDir) {
+  if (Test-Path $Path) { Remove-Item $Path -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
 # ---------------------------------------------------------------- start
 
 function Start-Toolbox {
@@ -824,6 +830,7 @@ function Start-Toolbox {
     Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$installed`""
     return
   }
+  Clear-ToolboxWork
   $lang = Get-ToolboxLanguage (Get-UICulture).Name
   $r = Get-ToolboxFeed -Url $FeedUrl -CachePath (Join-Path $InstallDir 'items.json')
   if (-not @($r.Feed.items).Count) {

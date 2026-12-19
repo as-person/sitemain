@@ -116,3 +116,29 @@ Describe 'script windows (1.0.2)' {
   }
   Remove-Item $dir -Recurse -Force
 }
+
+Describe 'the script that cleans %TEMP% (1.0.3)' {
+  $dir = Join-Path $env:TEMP 'somov-clean-test'
+  $temp = Join-Path $dir 'temp'; $work = Join-Path $dir 'work'
+  New-Item -ItemType Directory -Force $temp, $work | Out-Null
+  $code = "@echo off`r`ndel /s /f /q `"$temp\*.*`" >nul`r`npause"
+  It 'kept in the folder it cleans, it deletes itself and fails: the bug' {
+    Set-Content (Join-Path $temp 'clean.bat') $code -Encoding ASCII
+    (Start-ToolboxCmd (Join-Path $temp 'clean.bat') $temp -NoPause).ExitCode | Should Be 1
+  }
+  It 'kept elsewhere, it cleans and succeeds' {
+    Set-Content (Join-Path $temp 'junk.txt') 'x' -Encoding ASCII
+    Set-Content (Join-Path $work 'clean.bat') $code -Encoding ASCII
+    (Start-ToolboxCmd (Join-Path $work 'clean.bat') $work -NoPause).ExitCode | Should Be 0
+    Test-Path (Join-Path $temp 'junk.txt') | Should Be $false
+  }
+  It 'the toolbox does not keep its downloads in %TEMP%' {
+    $WorkDir.StartsWith([IO.Path]::GetFullPath($env:TEMP), 'OrdinalIgnoreCase') | Should Be $false
+  }
+  It 'old downloads are removed at the start' {
+    Clear-ToolboxWork $work
+    Test-Path $work | Should Be $false
+    { Clear-ToolboxWork $work } | Should Not Throw
+  }
+  Remove-Item $dir -Recurse -Force
+}
