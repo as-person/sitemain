@@ -123,7 +123,7 @@
     {
       "id": "disable-security-warning", "category": "privacy",
       "title": { "en": "Disable “Open File – Security Warning”", "ru": "Отключить «Открыть файл – предупреждение системы безопасности»" },
-      "desc": { "en": "Disables this prompt when launching certain programs. Run the file as Administrator; a restart or signing out and back in may be required.", "ru": "Отключает этот запрос при запуске некоторых программ. Запустите файл от имени администратора; может потребоваться перезагрузка или повторный вход в систему." },
+      "desc": { "en": "Disables this prompt when launching certain programs. Run the file as Administrator; a restart or signing out and back in may be required. It also turns off SmartScreen, the check of downloaded programs.", "ru": "Отключает этот запрос при запуске некоторых программ. Запустите файл от имени администратора; может потребоваться перезагрузка или повторный вход в систему. Вместе с этим отключается SmartScreen, проверка скачанных программ." },
       "file": "Disable_security_warning.bat", "tags": ["admin", "reboot"]
     },
     {

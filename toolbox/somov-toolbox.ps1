@@ -2,7 +2,7 @@
 # Open source: https://somov.org/toolbox/  ·  Windows PowerShell 5.1, WPF.
 # Saved as UTF-8 with BOM: PowerShell 5.1 reads files without a BOM as ANSI and would garble Russian text.
 
-$ToolboxVersion = '1.0.5'
+$ToolboxVersion = '1.1.0'
 $FeedUrl = 'https://somov.org/toolbox/items.json'
 $InstallDir = Join-Path $env:ProgramData 'somov\Toolbox'
 
@@ -44,14 +44,15 @@ function Get-ToolboxFeed([string]$Url, [string]$CachePath) {
 # What the window shows: items for this Windows only, the site's category order, advanced items apart.
 function Select-ToolboxItems($Feed, [string]$Os) {
   $items = @($Feed.items | Where-Object { -not $_.os -or $_.os -eq $Os })
+  $first = 'vcpp-runtimes', 'directx'
+  $recommended = foreach ($id in $first) { $items | Where-Object id -eq $id }
   $categories = [ordered]@{}
   foreach ($c in $Feed.categories) {
-    $list = @($items | Where-Object { $_.category -eq $c.id -and -not $_.advanced })
+    $list = @($items | Where-Object { $_.category -eq $c.id -and -not $_.advanced -and $_.id -notin $first })
     if ($list.Count) { $categories[$c.id] = $list }
   }
-  $recommended = foreach ($id in 'vcpp-runtimes', 'directx') { $items | Where-Object id -eq $id }
   @{
-    Recommended = @($recommended)
+    Recommended = @($recommended)   # its own first tab: an item stands in one place only
     Categories  = $categories
     Advanced    = @($items | Where-Object { $_.advanced })
   }
@@ -62,7 +63,7 @@ function Get-ItemAction($Item) {
     'reg'      { 'reg' }
     'script'   { 'script' }
     'exe'      { 'exe' }
-    'archive'  { if ($Item.run) { 'archive-run' } else { 'archive-open' } }
+    'archive'  { if ($Item.run -or $Item.start) { 'archive-run' } else { 'archive-open' } }
     'commands' { 'commands' }
     'info'     { 'info' }
     default    { 'link' }
@@ -109,7 +110,7 @@ $Strings = @{
     Speed          = '{0} МБ/с'
     LeftSec        = 'осталось {0} с'
     LeftMin        = 'осталось {0} мин'
-    Recommended    = 'Рекомендуем установить'
+    Recommended    = 'Рекомендуем'
     Advanced       = 'Для опытных'
     AdvancedNote   = 'Эти пункты меняют систему глубоко. Применяйте, только если понимаете, зачем.'
     OpenOnSite     = 'Открыть на сайте'
@@ -120,6 +121,32 @@ $Strings = @{
     Updated        = 'Toolbox обновлён до {0}'
     WhatsNew       = 'Что нового в {0}'
     Close          = 'Понятно'
+    Restart        = 'Чтобы всё заработало, перезагрузите компьютер.'
+    RestartNow     = 'Перезагрузить'
+    RestartAsk     = 'Перезагрузить сейчас?'
+    RestartText    = 'Сохраните открытые документы: Windows закроет все программы.'
+    Later          = 'Позже'
+    CloseAsk       = 'Прервать работу?'
+    CloseText      = 'Ещё не всё выполнено. Загрузка остановится, а оставшиеся пункты не выполнятся. Открытый установщик закройте сами.'
+    CloseYes       = 'Прервать и закрыть'
+    CloseNo        = 'Продолжить'
+    Skip           = 'Не ждать'
+    SkipTip        = 'Установщик уже закончил, а Toolbox всё ждёт? Нажмите, чтобы перейти дальше'
+    NotWaited      = 'установщик ещё открыт, Toolbox его больше не ждёт'
+    Running        = 'Выполняется…'
+    FolderOpened   = 'папка открыта, запустите программу из неё'
+    ArchiveOpened  = 'распаковать не получилось, папка с архивом открыта'
+    WrongFile      = 'файл отличается от проверенного, поэтому не запущен. Попробуйте позже или напишите в Telegram'
+    UnpackFailed   = 'архив не распаковался'
+    StCheck        = 'проверяется'
+    Checking       = 'Проверяется: {0} ({1} из {2})'
+    IsOn           = 'Включено'
+    IsInstalled    = 'Установлено'
+    Undo           = 'Вернуть'
+    UndoTip        = 'Вернуть, как было в Windows'
+    UndoTitle      = 'Вернуть: {0}'
+    OpenLog        = 'Журнал'
+    Loading        = 'Загружаю список…'
   }
   en = @{
     Cancelled      = 'Cancelled'
@@ -157,7 +184,7 @@ $Strings = @{
     Speed          = '{0} MB/s'
     LeftSec        = '{0} s left'
     LeftMin        = '{0} min left'
-    Recommended    = 'Recommended to install'
+    Recommended    = 'Recommended'
     Advanced       = 'Advanced'
     AdvancedNote   = 'These items change the system deeply. Use them only if you know why.'
     OpenOnSite     = 'Open on the site'
@@ -168,6 +195,32 @@ $Strings = @{
     Updated        = 'Toolbox updated to {0}'
     WhatsNew       = 'What is new in {0}'
     Close          = 'Got it'
+    Restart        = 'Restart the computer to finish.'
+    RestartNow     = 'Restart'
+    RestartAsk     = 'Restart now?'
+    RestartText    = 'Save your open documents: Windows will close all programs.'
+    Later          = 'Later'
+    CloseAsk       = 'Stop the work?'
+    CloseText      = 'Not everything is done yet. The download will stop and the remaining items will not run. An open installer has to be closed by you.'
+    CloseYes       = 'Stop and close'
+    CloseNo        = 'Keep going'
+    Skip           = 'Do not wait'
+    SkipTip        = 'The installer is done, but the toolbox still waits? Press to go on'
+    NotWaited      = 'the installer is still open, the toolbox no longer waits for it'
+    Running        = 'Working…'
+    FolderOpened   = 'the folder is open, start the program from it'
+    ArchiveOpened  = 'could not unpack it, the folder with the archive is open'
+    WrongFile      = 'the file differs from the checked one, so it was not started. Try later or write in Telegram'
+    UnpackFailed   = 'the archive could not be unpacked'
+    StCheck        = 'checking'
+    Checking       = 'Checking: {0} ({1} of {2})'
+    IsOn           = 'On'
+    IsInstalled    = 'Installed'
+    Undo           = 'Undo'
+    UndoTip        = 'Back to the Windows default'
+    UndoTitle      = 'Undo: {0}'
+    OpenLog        = 'Log'
+    Loading        = 'Loading the list…'
   }
 }
 function T([string]$Key) { $Strings[$script:Lang][$Key] }
@@ -176,10 +229,18 @@ function T([string]$Key) { $Strings[$script:Lang][$Key] }
 # and any time by a click on the version number.
 $News = @{
   ru = @(
-    'DirectX больше не показывает ошибку после удачной установки.'
+    'Видно, что уже включено и установлено, а твики можно вернуть назад.'
+    'Новая вкладка «Рекомендуем»: каждый пункт теперь стоит в одном месте.'
+    'Перезагрузка по кнопке, когда всё выполнено, и вопрос, если закрыть окно во время работы.'
+    'Каждый файл сверяется с проверенным, прежде чем запуститься.'
+    'Новое оформление окна и значок.'
   )
   en = @(
-    'DirectX no longer shows an error after a successful installation.'
+    'You can see what is already on or installed, and tweaks can be undone.'
+    'The new “Recommended” tab: every item now stands in one place.'
+    'A restart button when everything is done, and a question if you close the window during the work.'
+    'Every file is compared with the checked one before it starts.'
+    'A new look of the window and a new icon.'
   )
 }
 
@@ -196,6 +257,19 @@ function Write-ToolboxStage([string]$Stage, [long]$Got = 0, [long]$Total = 0) {
   if ($script:Report) { & $script:Report $Stage $Got $Total }
 }
 function Test-ToolboxCancel { [bool]($script:Cancel -and $script:Cancel.Requested) }
+
+# What was done and what went wrong, for a user who asks for help: toolbox.log next to the script.
+# $script:LogPath is set at the start; without it nothing is written.
+$script:LogPath = $null
+function Write-ToolboxLog([string]$Text) {
+  if (-not $script:LogPath) { return }
+  try {
+    if ((Test-Path $script:LogPath) -and (Get-Item $script:LogPath).Length -gt 256KB) {
+      Set-Content $script:LogPath -Value (Get-Content $script:LogPath -Tail 500 -Encoding UTF8) -Encoding UTF8
+    }
+    Add-Content $script:LogPath -Value "$([DateTime]::Now.ToString('yyyy-MM-dd HH:mm:ss'))  $Text" -Encoding UTF8
+  } catch { }
+}
 
 # Waits for a .NET task in short steps, so Cancel works at once even when the server is silent
 function Wait-ToolboxTask($Task, [int]$Seconds) {
@@ -271,13 +345,117 @@ function Receive-ToolboxFile([string]$Url, [string]$Dest, [int]$Attempts = 5, [i
   }
 }
 
-function Save-ToolboxFile([string]$Url, [string]$Dest) {
+# $Sha256 comes with the list from somov.org: a file that differs is deleted and never started
+function Save-ToolboxFile([string]$Url, [string]$Dest, [string]$Sha256) {
   $uriHost = ([uri]$Url).Host
   if ($uriHost -notin 'dl3.somov.org', 'somov.org') { throw "Refused: $uriHost is not a somov.org server" }
   New-Item -ItemType Directory -Force (Split-Path -Parent $Dest) | Out-Null
   Receive-ToolboxFile $Url $Dest | Out-Null
+  if ($Sha256) {
+    Write-ToolboxStage 'check'
+    if (-not (Test-FileHash $Dest $Sha256)) {
+      Remove-Item $Dest -Force -ErrorAction SilentlyContinue
+      throw (T 'WrongFile')
+    }
+  }
   $Dest
 }
+
+# Unpacks with progress and Cancel. Windows' own tar reads .rar
+function Expand-ToolboxArchive([string]$Path, [string]$Folder) {
+  New-Item -ItemType Directory -Force $Folder | Out-Null
+  if ($Path -notlike '*.zip') {
+    Write-ToolboxStage 'unpack'
+    $p = Start-Process "$env:SystemRoot\System32\tar.exe" -ArgumentList "-xf `"$Path`" -C `"$Folder`"" -WindowStyle Hidden -PassThru
+    while (-not $p.WaitForExit(200)) { if (Test-ToolboxCancel) { $p.Kill(); throw (New-Object OperationCanceledException) } }
+    if ($p.ExitCode) { throw (T 'UnpackFailed') }
+    return
+  }
+  Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+  $root = [IO.Path]::GetFullPath($Folder).TrimEnd('\') + '\'
+  $zip = [IO.Compression.ZipFile]::OpenRead($Path)
+  try {
+    $total = [long]0; foreach ($e in $zip.Entries) { $total += $e.Length }
+    $got = [long]0; $buffer = New-Object byte[] 1048576; $clock = [Diagnostics.Stopwatch]::StartNew()
+    Write-ToolboxStage 'unpack' 0 $total
+    foreach ($e in $zip.Entries) {
+      $name = $e.FullName.Replace('/', '\')
+      if (-not $name.Trim('\')) { continue }
+      $target = [IO.Path]::GetFullPath($root + $name)
+      if (-not $target.StartsWith($root, 'OrdinalIgnoreCase')) { throw (T 'UnpackFailed') }   # ..\ in a name: not into other folders
+      if ($name.EndsWith('\')) { [void][IO.Directory]::CreateDirectory($target); continue }
+      [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
+      $in = $e.Open(); $out = [IO.File]::Create($target)
+      try {
+        while (($n = $in.Read($buffer, 0, $buffer.Length)) -gt 0) {
+          if (Test-ToolboxCancel) { throw (New-Object OperationCanceledException) }
+          $out.Write($buffer, 0, $n); $got += $n
+          if ($clock.ElapsedMilliseconds -ge 250) { Write-ToolboxStage 'unpack' $got $total; $clock.Restart() }
+        }
+      } finally { $out.Dispose(); $in.Dispose() }
+    }
+  } finally { $zip.Dispose() }
+}
+
+# Waits for an installer. Many installers start a copy of themselves from a temporary folder and leave, so those are
+# waited for too; the program an installer opens at the end ("Run qBittorrent") is not.
+# $false: the user pressed "Do not wait".
+function Wait-ToolboxProcess($Process, [string[]]$Own = @($WorkDir, $env:TEMP, "$env:SystemRoot\Temp", "$env:SystemRoot\SystemTemp")) {
+  if ($Process -isnot [Diagnostics.Process]) { return $true }
+  $folders = @($Own | Where-Object { $_ } | ForEach-Object { [IO.Path]::GetFullPath($_).TrimEnd('\') + '\' })
+  $family = @{ [int]$Process.Id = $true }
+  $from = [DateTime]::Now.AddMinutes(-1)   # an older process with the same parent number is a stranger
+  for ($i = 0; ; $i++) {
+    $ended = $Process.WaitForExit(250)
+    if ($script:Cancel -and $script:Cancel.Skip) { return $false }
+    if (-not $ended -and $i % 4) { continue }
+    $alive = $false
+    $all = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, ExecutablePath, CreationDate -ErrorAction SilentlyContinue)
+    do {
+      $more = $false
+      foreach ($x in $all) {
+        if (-not $family[[int]$x.ProcessId] -and $family[[int]$x.ParentProcessId] -and $x.CreationDate -gt $from) { $family[[int]$x.ProcessId] = $true; $more = $true }
+      }
+    } while ($more)
+    if (-not $ended) { continue }
+    foreach ($x in $all) {
+      if ([int]$x.ProcessId -eq $Process.Id -or -not $family[[int]$x.ProcessId] -or -not $x.ExecutablePath) { continue }
+      $path = [IO.Path]::GetFullPath($x.ExecutablePath)
+      if ($folders | Where-Object { $path.StartsWith($_, 'OrdinalIgnoreCase') }) { $alive = $true }
+    }
+    if (-not $alive) { return $true }
+    Start-Sleep -Milliseconds 500
+  }
+}
+
+# ---------------------------------------------------------------- already on?
+
+# One condition from the list: a registry value, a key that is (not) there, or a file (any of several places)
+function Test-ToolboxCheck($Check) {
+  if ($Check.file) {
+    return [bool]@($Check.file | Where-Object { Test-Path -LiteralPath ([Environment]::ExpandEnvironmentVariables($_)) }).Count
+  }
+  $path = "Registry::$(Get-ToolboxRegistryPath $Check.key)"
+  $key = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+  if ($null -ne $Check.exists) { return ([bool]$key -eq [bool]$Check.exists) }
+  if (-not $key) { return $false }
+  $value = $key.GetValue($Check.name, $null)
+  $null -ne $value -and "$value" -eq "$($Check.value)"
+}
+
+function Get-ToolboxRegistryPath([string]$Key) {
+  $root, $rest = $Key -split '\\', 2
+  "$(@{ HKCU = 'HKEY_CURRENT_USER'; HKLM = 'HKEY_LOCAL_MACHINE'; HKU = 'HKEY_USERS' }[$root])\$rest"
+}
+
+function Test-ToolboxOn($File) {
+  $checks = @($File.check | Where-Object { $_ })
+  if (-not $checks.Count) { return $false }
+  foreach ($c in $checks) { if (-not (Test-ToolboxCheck $c)) { return $false } }
+  $true
+}
+
+# ---------------------------------------------------------------- the items
 
 function Select-ToolboxFolder {
   Add-Type -AssemblyName System.Windows.Forms
@@ -304,7 +482,16 @@ function Open-ToolboxUrl([string]$Url) {
 # -NoPause: the script reads an empty input, so its "Press any key" at the end does not wait: the toolbox shows the result
 function Start-ToolboxCmd([string]$Path, [string]$WorkingDirectory, [switch]$NoPause) {
   $end = if ($NoPause) { ' <nul' } else { '' }
-  Start-Process cmd.exe -ArgumentList "/c `"`"$Path`"$end`"" -WorkingDirectory $WorkingDirectory -Wait -PassThru
+  Start-Process cmd.exe -ArgumentList "/c `"`"$Path`"$end`"" -WorkingDirectory $WorkingDirectory -PassThru
+}
+
+# Waits and turns the exit code into words. $File: if its check says "on" now and not before, the work is done whatever
+# the exit code is (scripts often end with the code of their last, unimportant command)
+function Complete-ToolboxProcess($Process, $File, [bool]$WasOn, [int[]]$OkCodes = @(0)) {
+  if (-not (Wait-ToolboxProcess $Process)) { return @{ Ok = $true; Open = $true; Message = T 'NotWaited' } }
+  $r = Get-ExitResult $Process $OkCodes
+  if (-not $r.Ok -and -not $WasOn -and (Test-ToolboxOn $File)) { return @{ Ok = $true; Message = T 'Done' } }
+  $r
 }
 
 # 3010 and 1641 mean "done, restart needed"
@@ -312,8 +499,8 @@ function Get-ExitResult($Process, [int[]]$OkCodes = @(0)) {
   $code = [int]$Process.ExitCode
   if ($code -eq -1073741510) { return @{ Ok = $false; Message = T 'WindowClosed' } }   # 0xC000013A: closed with the cross
   # Installers made with Microsoft's IExpress (DirectX) answer 0xAA000000 + flags: done; bit 1 = restart needed
-  if ($OkCodes -contains 3010 -and ('{0:X8}' -f $code) -match '^AA00000[0-7]$') { return @{ Ok = $true; Message = T 'Done' } }
-  if ($code -in $OkCodes) { @{ Ok = $true; Message = T 'Done' } } else { @{ Ok = $false; Message = "$(T 'Failed'): exit code $code" } }
+  if ($OkCodes -contains 3010 -and ('{0:X8}' -f $code) -match '^AA00000[0-7]$') { return @{ Ok = $true; Message = T 'Done'; Restart = [bool]($code -band 1) } }
+  if ($code -in $OkCodes) { @{ Ok = $true; Message = T 'Done'; Restart = ($code -in 3010, 1641) } } else { @{ Ok = $false; Message = "$(T 'Failed'): exit code $code" } }
 }
 
 function Get-SystemDriveCommand {
@@ -325,37 +512,51 @@ function Get-SystemDriveCommand {
 # Runs one item. $File is one entry of $Item.files (or of $Item.commands for command items).
 function Invoke-ToolboxItem($Item, $File, [scriptblock]$Log) {
   try {
+    $wasOn = Test-ToolboxOn $File
     switch (Get-ItemAction $Item) {
       'reg' {
-        $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name)
+        $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name) $File.sha256
         Write-ToolboxStage 'run'
         $p = Start-Process reg.exe -ArgumentList "import `"$dest`"" -Wait -PassThru -WindowStyle Hidden
         return (Get-ExitResult $p)
       }
       'script' {
-        $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name)
+        $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name) $File.sha256
         Write-ToolboxStage 'run'
-        return (Get-ExitResult (Start-ToolboxCmd $dest $WorkDir -NoPause))
+        return (Complete-ToolboxProcess (Start-ToolboxCmd $dest $WorkDir -NoPause) $File $wasOn)
       }
       'exe' {
-        $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name)
+        $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name) $File.sha256
         Write-ToolboxStage 'install'
-        return (Get-ExitResult (Start-Process $dest -Wait -PassThru) 0, 3010, 1641)
+        return (Complete-ToolboxProcess (Start-Process $dest -PassThru) $File $wasOn 0, 3010, 1641)
       }
       'archive-run' {
-        $folder = Join-Path $ArchiveDir $Item.id
-        $dest = Save-ToolboxFile $File.url (Join-Path $folder $File.name)
-        Write-ToolboxStage 'unpack'
-        Expand-Archive -Path $dest -DestinationPath $folder -Force
+        # In the work folder: only administrators can write there, and nothing is left behind
+        $folder = Join-Path $WorkDir $Item.id
+        $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name) $File.sha256
+        try { Expand-ToolboxArchive $dest $folder }
+        catch {
+          if ($dest -like '*.zip' -or (Test-ToolboxCancel)) { throw }
+          $folder = Join-Path $ArchiveDir $Item.id   # an old tar.exe cannot read .rar: the user unpacks it
+          New-Item -ItemType Directory -Force $folder | Out-Null
+          Move-Item $dest $folder -Force
+          Start-Process explorer.exe "`"$folder`""
+          return @{ Ok = $false; Message = T 'ArchiveOpened' }
+        }
+        Remove-Item $dest -Force -ErrorAction SilentlyContinue
         Write-ToolboxStage 'install'
-        return (Get-ExitResult (Start-ToolboxCmd (Join-Path $folder $Item.run) $folder) 0, 3010, 1641)
+        $start = $(if ($Item.run) { $Item.run } else { $Item.start })
+        $r = Complete-ToolboxProcess (Start-ToolboxCmd (Join-Path $folder $start) $folder) $File $wasOn 0, 3010, 1641
+        if (-not $r.Open) { Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue }
+        return $r
       }
       'archive-open' {
         $folder = Join-Path $ArchiveDir $Item.id
-        $dest = Save-ToolboxFile $File.url (Join-Path $folder $File.name)
-        if ($dest -like '*.zip') { Write-ToolboxStage 'unpack'; Expand-Archive -Path $dest -DestinationPath $folder -Force }
-        Start-Process explorer.exe $folder
-        return @{ Ok = $true; Message = T 'Done' }
+        $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name) $File.sha256
+        Expand-ToolboxArchive $dest $folder
+        Remove-Item $dest -Force -ErrorAction SilentlyContinue
+        Start-Process explorer.exe "`"$folder`""
+        return @{ Ok = $true; Message = T 'FolderOpened' }
       }
       'commands' {
         Write-ToolboxStage 'run'
@@ -386,6 +587,7 @@ function Invoke-ToolboxItem($Item, $File, [scriptblock]$Log) {
       return @{ Ok = $false; Message = T 'DefenderHint' }
     }
     $text = "$_"
+    Write-ToolboxLog "$($Item.id): $($_.Exception.GetType().Name): $_ ($($_.InvocationInfo.ScriptLineNumber))"
     if ($_.Exception -is [System.Net.WebException] -and -not $_.Exception.Response) { $text = T 'NoInternet' }
     return @{ Ok = $false; Message = "$(T 'Failed'): $text" }
   }
@@ -397,11 +599,14 @@ function Invoke-ToolboxBatch($Selections, [scriptblock]$Log) {
   foreach ($s in $Selections) {
     if (Test-ToolboxCancel) { $r = @{ Ok = $false; Cancelled = $true; Message = T 'Cancelled' } }
     else {
+      if ($script:Cancel) { $script:Cancel.Skip = $false }
       Write-ToolboxStage 'start'
       try { $r = Invoke-ToolboxItem -Item $s.Item -File $s.File -Log $Log }
       catch { $r = @{ Ok = $false; Message = "$_" } }
     }
     if ($r.Ok) { $done++ } elseif ($r.Cancelled) { $cancelled++ } else { $failed += $s.Item.id }
+    $code = $(if ($r.Ok) { 'ok' } elseif ($r.Cancelled) { 'cancelled' } else { 'FAILED' })
+    Write-ToolboxLog "$($s.Item.id) $($s.File.name): $code. $($r.Message)"
     & $Log $s.Item $r
   }
   @{ Done = $done; Failed = $failed; Cancelled = $cancelled }
@@ -432,10 +637,17 @@ $Xaml = @'
         Title="somov Toolbox" Width="1080" Height="720" MinWidth="820" MinHeight="560"
         WindowStartupLocation="CenterScreen" Background="#0f1115" Foreground="#f0f2f5"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <!-- The title bar is drawn here, dark like the rest; moving, snapping and resizing stay with Windows -->
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
   <Window.Resources>
+    <!-- Where the keyboard is (Tab): a light blue frame -->
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Rectangle Margin="-3" Stroke="#8fb4ff" StrokeThickness="1.5" RadiusX="9" RadiusY="9"/></ControlTemplate></Setter.Value></Setter></Style>
     <SolidColorBrush x:Key="Muted" Color="#a9b0bc"/>
     <SolidColorBrush x:Key="Line" Color="#262a33"/>
     <Style x:Key="Quiet" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Foreground" Value="#f0f2f5"/>
       <Setter Property="Background" Value="#171a21"/>
       <Setter Property="Padding" Value="14,7"/>
@@ -448,6 +660,7 @@ $Xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#20242d"/></Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#6b7280"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -468,7 +681,27 @@ $Xaml = @'
         </Setter.Value>
       </Setter>
     </Style>
+    <Style x:Key="Caption" TargetType="Button">
+      <Setter Property="Width" Value="46"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="Foreground" Value="#c9d0db"/>
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="b" Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/><Setter Property="Foreground" Value="White"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style TargetType="ListBoxItem">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Foreground" Value="#a9b0bc"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
@@ -487,6 +720,7 @@ $Xaml = @'
     </Style>
     <!-- Tick box in the site's style: a rounded dark square, blue with a check mark when ticked -->
     <Style TargetType="CheckBox">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
       <Setter Property="Foreground" Value="#f0f2f5"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
@@ -506,6 +740,7 @@ $Xaml = @'
                 <Setter TargetName="box" Property="BorderBrush" Value="#2563eb"/>
                 <Setter TargetName="mark" Property="Visibility" Value="Visible"/>
               </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value="0.45"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -533,7 +768,8 @@ $Xaml = @'
       </Setter>
     </Style>
   </Window.Resources>
-  <Grid Margin="28,22,28,20">
+  <Grid x:Name="Root" Background="#0f1115">
+  <Grid x:Name="MainArea" Margin="28,38,28,20">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
@@ -567,6 +803,12 @@ $Xaml = @'
           <Button x:Name="NewsClose" Style="{StaticResource Quiet}" HorizontalAlignment="Right" VerticalAlignment="Top"/>
         </Grid>
       </Border>
+      <Border x:Name="RestartBanner" Background="#121c30" BorderBrush="#24417a" BorderThickness="1" CornerRadius="10" Padding="16,10" Margin="0,0,0,16" Visibility="Collapsed">
+        <Grid>
+          <TextBlock x:Name="RestartText" Foreground="#c9d3e4" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,160,0"/>
+          <Button x:Name="RestartButton" Style="{StaticResource Quiet}" HorizontalAlignment="Right"/>
+        </Grid>
+      </Border>
     </StackPanel>
     <Grid Grid.Row="2">
       <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -580,7 +822,7 @@ $Xaml = @'
     <Grid Grid.Row="3" Margin="0,18,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
-        <TextBlock x:Name="ProgressText" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+        <TextBlock x:Name="ProgressText" Foreground="{StaticResource Muted}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="58"/>
         <ProgressBar x:Name="DownloadBar" Height="6" Margin="0,8,0,0" Maximum="1" Visibility="Collapsed">
           <ProgressBar.Template>
             <ControlTemplate TargetType="ProgressBar">
@@ -596,10 +838,30 @@ $Xaml = @'
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
         <Button x:Name="ClearButton" Style="{StaticResource Quiet}" Margin="0,0,10,0" Padding="16,10" Visibility="Hidden"/>
+        <Button x:Name="LogButton" Style="{StaticResource Quiet}" Margin="0,0,10,0" Padding="16,10" Visibility="Collapsed"/>
+        <Button x:Name="SkipButton" Style="{StaticResource Quiet}" Margin="0,0,10,0" Padding="16,10" Visibility="Collapsed"/>
         <Button x:Name="CancelButton" Style="{StaticResource Quiet}" Margin="0,0,10,0" Padding="16,10" Visibility="Collapsed"/>
         <Button x:Name="ApplyButton" Style="{StaticResource Accent}"/>
       </StackPanel>
     </Grid>
+  </Grid>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+    <Button x:Name="MinButton" Style="{StaticResource Caption}" Content="&#xE921;" Tag="#20242d"/>
+    <Button x:Name="MaxButton" Style="{StaticResource Caption}" Content="&#xE922;" Tag="#20242d"/>
+    <Button x:Name="CloseButton" Style="{StaticResource Caption}" Content="&#xE8BB;" Tag="#c42b1c"/>
+  </StackPanel>
+  <Grid x:Name="Dialog" Background="#c0090b0f" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+    <Border Background="#171a21" BorderBrush="#2b303a" BorderThickness="1" CornerRadius="14" Padding="26,22" Width="460" HorizontalAlignment="Center" VerticalAlignment="Center">
+      <StackPanel>
+        <TextBlock x:Name="DialogTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <TextBlock x:Name="DialogText" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,10,0,22" LineHeight="21"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button x:Name="DialogNo" Style="{StaticResource Quiet}" Padding="16,10" Margin="0,0,10,0"/>
+          <Button x:Name="DialogYes" Style="{StaticResource Accent}"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
   </Grid>
 </Window>
 '@
@@ -611,10 +873,31 @@ function New-TextBlock([string]$Text, [string]$Color = '#a9b0bc', [double]$Size 
   $t
 }
 
+# "On" / "Installed" and "Undo" at the right of a tick box. Update-ToolboxStates shows and hides them
+function Add-ToolboxState($Row, $Item, $File, [string]$Title) {
+  if (-not $File.check) { return }
+  $program = (Get-ItemAction $Item) -in 'exe', 'archive-run'
+  $badge = New-Object System.Windows.Controls.Border
+  $badge.CornerRadius = '6'; $badge.Padding = '8,1,8,2'; $badge.Margin = '12,0,0,0'; $badge.VerticalAlignment = 'Center'
+  $badge.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#12291f')
+  $badge.Child = New-TextBlock (T $(if ($program) { 'IsInstalled' } else { 'IsOn' })) '#6ee7a8' 12
+  [void]$Row.Children.Add($badge)
+  $undo = $null
+  if ($Item.undo) {
+    $undo = New-Object System.Windows.Controls.Button
+    $undo.Style = $script:Window.FindResource('Quiet'); $undo.Content = T 'Undo'; $undo.ToolTip = T 'UndoTip'
+    $undo.FontSize = 12; $undo.Padding = '9,1,9,2'; $undo.Margin = '8,0,0,0'; $undo.VerticalAlignment = 'Center'
+    $undo.Tag = @{ Item = [pscustomobject]@{ id = "undo-$($Item.id)"; kind = 'reg'; restart = $Item.restart }; File = $Item.undo; Title = (T 'UndoTitle') -f $Title }
+    $undo.Add_Click({ param($s) if (-not $script:Applying) { Start-ToolboxApply $s.Tag } })
+    [void]$Row.Children.Add($undo)
+  }
+  [void]$script:States.Add(@{ File = $File; Badge = $badge; Undo = $undo })
+}
+
 # One item: tick box(es) or an "Open on the site" button, the description and the warning
-function New-ItemBlock($Item, [string]$Lang) {
+function New-ItemBlock($Item, [string]$Lang, [string]$Tab) {
   $panel = New-Object System.Windows.Controls.StackPanel
-  $panel.Margin = '0,0,0,18'
+  $panel.Margin = '0,0,0,20'
   $action = Get-ItemAction $Item
   $title = $Item.title.$Lang
   $choices = switch ($action) {
@@ -627,7 +910,7 @@ function New-ItemBlock($Item, [string]$Lang) {
       elseif ($Item.id -eq 'optimize-volume') { @{ Label = $title; File = $Item.commands[0] } }
     }
   }
-  if (@($Item.files).Count -gt 1 -or $Item.id -eq 'backup-drivers') { $panel.Children.Add((New-TextBlock $title '#f0f2f5' 14 'SemiBold')) | Out-Null }
+  if (@($choices).Count -gt 1) { $panel.Children.Add((New-TextBlock $title '#f0f2f5' 14 'SemiBold')) | Out-Null }
   if ($choices) {
     foreach ($c in @($choices)) {
       $cb = New-Object System.Windows.Controls.CheckBox
@@ -639,15 +922,24 @@ function New-ItemBlock($Item, [string]$Lang) {
       }
       $cb.Content = $label
       $cb.Tag = @{ Item = $Item; File = $c.File; Title = $c.Label }
-      $cb.Margin = '0,4,0,0'
-      $panel.Children.Add($cb) | Out-Null
+      $cb.Add_Checked({ Update-ToolboxSelection }); $cb.Add_Unchecked({ Update-ToolboxSelection })
+      [void]$script:Checks.Add($cb); [void]$script:PanelChecks[$Tab].Add($cb)
+      # A wrap panel: in a narrow window a long title pushes the badge to the next line
+      $row = New-Object System.Windows.Controls.WrapPanel
+      $row.Margin = '0,4,0,0'
+      [void]$row.Children.Add($cb)
+      Add-ToolboxState $row $Item $c.File $c.Label
+      $panel.Children.Add($row) | Out-Null
     }
   } else {
-    $panel.Children.Add((New-TextBlock $title '#f0f2f5' 14 'SemiBold')) | Out-Null
+    $t = New-TextBlock $title '#f0f2f5' 14 'SemiBold'; $t.Margin = '28,4,0,0'
+    $panel.Children.Add($t) | Out-Null
   }
-  $desc = New-TextBlock $Item.desc.$Lang
-  $desc.Margin = '28,4,0,0'
-  $panel.Children.Add($desc) | Out-Null
+  if ($Item.desc.$Lang) {
+    $desc = New-TextBlock $Item.desc.$Lang
+    $desc.Margin = '28,4,0,0'
+    $panel.Children.Add($desc) | Out-Null
+  }
   if ($Item.warning) {
     $w = New-TextBlock $Item.warning.$Lang '#f5d38a' 12.5
     $w.Margin = '28,4,0,0'
@@ -664,20 +956,18 @@ function New-ItemBlock($Item, [string]$Lang) {
   $panel
 }
 
-function Get-ToolboxChecks($Window) { $script:Checks }
-
-# An item can stand in two tabs (Visual C++ and DirectX are also in "Recommended"): the same key, one tick
-function Get-CheckKey($Check) { "$($Check.Tag.Item.id)|$($Check.Tag.File.name)|$($Check.Tag.File.code)" }
-
-# The ticked boxes of all tabs, each item once
-function Get-TickedChecks {
-  $seen = @{}
-  foreach ($c in $script:Checks) {
-    if (-not $c.IsChecked) { continue }
-    $key = Get-CheckKey $c
-    if (-not $seen[$key]) { $seen[$key] = $true; $c }
+# Looks at the computer again: at the start, after every run and when the user comes back to the window
+function Update-ToolboxStates {
+  foreach ($s in $script:States) {
+    $on = Test-ToolboxOn $s.File
+    $s.Badge.Visibility = $(if ($on) { 'Visible' } else { 'Collapsed' })
+    if ($s.Undo) { $s.Undo.Visibility = $s.Badge.Visibility }
   }
 }
+
+function Get-ToolboxChecks($Window) { $script:Checks }
+
+function Get-TickedChecks { foreach ($c in $script:Checks) { if ($c.IsChecked) { $c } } }
 
 function Get-CheckTitle($Check) { $Check.Tag.Title }
 
@@ -689,22 +979,11 @@ function Update-ToolboxSelection {
     $n = @($script:PanelChecks[$id] | Where-Object { $_.IsChecked }).Count
     $script:TabCounts[$id].Text = $(if ($n) { "$n" } else { '' })
   }
-  $w.FindName('ApplyButton').Content = $(if ($ticked.Count) { "$(T 'Apply') ($($ticked.Count))" } else { T 'Apply' })
+  $w.FindName('ApplyButton').Content = $(if ($script:Applying) { T 'Running' } elseif ($ticked.Count) { "$(T 'Apply') ($($ticked.Count))" } else { T 'Apply' })
   $w.FindName('ClearButton').Visibility = $(if ($script:Applying) { 'Collapsed' } elseif ($ticked.Count) { 'Visible' } else { 'Hidden' })
   if (-not $script:Applying) {
     $w.FindName('ProgressText').Text = $(if ($ticked.Count) { (T 'Selected') -f ((@($ticked) | ForEach-Object { Get-CheckTitle $_ }) -join ', ') } else { '' })
   }
-}
-
-# One tick changed (by the user or by the toolbox): its twin in another tab follows
-function Sync-ToolboxCheck($Check) {
-  if ($script:Syncing) { return }
-  $script:Syncing = $true
-  try {
-    $key = Get-CheckKey $Check
-    foreach ($c in $script:Checks) { if ((Get-CheckKey $c) -eq $key) { $c.IsChecked = $Check.IsChecked } }
-  } finally { $script:Syncing = $false }
-  Update-ToolboxSelection
 }
 
 function Set-ToolboxOnline($Window, [bool]$Offline) {
@@ -718,12 +997,100 @@ function Show-ToolboxNews($Window, [bool]$Updated) {
   $Window.FindName('NewsBanner').Visibility = 'Visible'
 }
 
+# A question over the window. $Action runs when the answer is yes
+function Show-ToolboxDialog([string]$Title, [string]$Text, [string]$Yes, [string]$No, [scriptblock]$Action) {
+  $w = $script:Window
+  $script:DialogAction = $Action
+  $w.FindName('DialogTitle').Text = $Title; $w.FindName('DialogText').Text = $Text
+  $w.FindName('DialogYes').Content = $Yes; $w.FindName('DialogNo').Content = $No
+  $w.FindName('Dialog').Visibility = 'Visible'
+  [void]$w.FindName('DialogNo').Focus()
+}
+
+function Hide-ToolboxDialog { $script:Window.FindName('Dialog').Visibility = 'Collapsed' }
+
+# Not larger than the screen: 1920x1080 at 150 % leaves about 1280x670
+function Set-ToolboxSize($Window, [double]$Width, [double]$Height) {
+  $Window.MinWidth = [Math]::Min($Window.MinWidth, $Width); $Window.MinHeight = [Math]::Min($Window.MinHeight, $Height)
+  $Window.Width = [Math]::Min($Window.Width, $Width); $Window.Height = [Math]::Min($Window.Height, $Height)
+}
+
+# Closing during the work asks first. "Stop and close" lets the job end by itself and closes after that
+function Confirm-ToolboxClose($Arguments) {
+  if (-not $script:Applying) { return }
+  $Arguments.Cancel = $true
+  if ($script:Closing) { return }
+  Show-ToolboxDialog (T 'CloseAsk') (T 'CloseText') (T 'CloseYes') (T 'CloseNo') {
+    if (-not $script:Applying) { $script:Window.Close(); return }
+    $script:Closing = $true
+    Stop-ToolboxApply
+    $script:CancelState.Skip = $true
+  }
+}
+
+# The tabs and items of $Model. Called again when the internet comes back; what was ticked stays ticked
+function Show-ToolboxItems($Model) {
+  $w = $script:Window
+  $lang = $script:Lang
+  $key = { param($c) "$($c.Tag.Item.id)|$($c.Tag.Title)" }
+  $before = @(foreach ($c in @(Get-TickedChecks)) { & $key $c })
+  $script:Checks = New-Object System.Collections.ArrayList
+  $script:States = New-Object System.Collections.ArrayList
+  $script:PanelChecks = @{}
+  $script:TabCounts = @{}
+  $script:Panels = [ordered]@{}   # one panel per tab, built once so ticks survive switching
+  $sel = $Model.Selection
+  $tabs = [ordered]@{}
+  if (@($sel.Recommended).Count) { $tabs['recommended'] = $sel.Recommended }
+  foreach ($id in $sel.Categories.Keys) { $tabs[$id] = $sel.Categories[$id] }
+  if (@($sel.Advanced).Count) { $tabs['advanced'] = $sel.Advanced }
+  $list = $w.FindName('CategoryList')
+  $list.Items.Clear()
+  foreach ($id in $tabs.Keys) {
+    $p = New-Object System.Windows.Controls.StackPanel
+    $script:PanelChecks[$id] = New-Object System.Collections.ArrayList
+    if ($id -eq 'advanced') {
+      $note = New-TextBlock (T 'AdvancedNote') '#f5d38a' 13; $note.Margin = '0,0,0,18'
+      $p.Children.Add($note) | Out-Null
+    }
+    foreach ($i in $tabs[$id]) { $p.Children.Add((New-ItemBlock $i $lang $id)) | Out-Null }
+    $script:Panels[$id] = $p
+
+    $li = New-Object System.Windows.Controls.ListBoxItem
+    $li.Tag = $id
+    $name = New-Object System.Windows.Controls.TextBlock
+    $name.Text = $(switch ($id) { 'recommended' { T 'Recommended' } 'advanced' { T 'Advanced' } default { ($Model.Feed.categories | Where-Object id -eq $id).title.$lang } })
+    $number = New-TextBlock '' '#8fb4ff' 13 'SemiBold'
+    [System.Windows.Controls.DockPanel]::SetDock($number, 'Right')
+    $row = New-Object System.Windows.Controls.DockPanel
+    [void]$row.Children.Add($number); [void]$row.Children.Add($name)
+    $script:TabCounts[$id] = $number
+    $li.Content = $row
+    [void]$list.Items.Add($li)
+  }
+  foreach ($c in $script:Checks) { if ((& $key $c) -in $before) { $c.IsChecked = $true } }
+  if ($list.Items.Count) { $list.SelectedIndex = 0 }
+  Show-ToolboxTab
+  Update-ToolboxStates
+  Update-ToolboxSelection
+}
+
+function Show-ToolboxTab {
+  $item = $script:Window.FindName('CategoryList').SelectedItem
+  if (-not $item) { return }
+  $box = $script:Window.FindName('ItemsHost')
+  $box.Children.Clear()
+  [void]$box.Children.Add($script:Panels[$item.Tag])
+  $script:Window.FindName('ItemsScroll').ScrollToTop()
+}
+
 function New-ToolboxWindow($Model, [string]$Lang) {
   Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
   $script:Lang = $Lang
   $w = [Windows.Markup.XamlReader]::Parse($Xaml)
   $script:Window = $w
-  $script:Checks = New-Object System.Collections.ArrayList
+  $script:Checks = @()
+  $script:Os = $Model.Os
   $w.FindName('OsText').Text = $Model.OsText
   $tg = $w.FindName('TelegramButton'); $tg.Tag = $Links.Telegram; $tg.Add_Click({ param($s) Open-ToolboxUrl $s.Tag })
   $site = $w.FindName('SiteButton'); $site.Content = T 'Site'; $site.Tag = $Links.Site; $site.Add_Click({ param($s) Open-ToolboxUrl $s.Tag })
@@ -744,87 +1111,54 @@ function New-ToolboxWindow($Model, [string]$Lang) {
   })
   if ($Model.Updated) { Show-ToolboxNews $w $true }
 
-  # One panel per category, built once so ticks survive switching
-  $script:Panels = [ordered]@{}
-  $sel = $Model.Selection
-  $first = $true
-  foreach ($id in $sel.Categories.Keys) {
-    $p = New-Object System.Windows.Controls.StackPanel
-    if ($first -and @($sel.Recommended).Count) {
-      $p.Children.Add((New-TextBlock (T 'Recommended') '#8fb4ff' 12.5 'SemiBold')) | Out-Null
-      foreach ($i in $sel.Recommended) { $p.Children.Add((New-ItemBlock $i $Lang)) | Out-Null }
-      $sep = New-Object System.Windows.Controls.Border; $sep.Height = 1; $sep.Margin = '0,4,0,22'
-      $sep.Background = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#262a33')
-      $p.Children.Add($sep) | Out-Null
-    }
-    foreach ($i in $sel.Categories[$id]) {
-      if ($first -and $i.id -in @($sel.Recommended).id) { continue }
-      $p.Children.Add((New-ItemBlock $i $Lang)) | Out-Null
-    }
-    $script:Panels[$id] = $p
-    $first = $false
-  }
-  if (@($sel.Advanced).Count) {
-    $p = New-Object System.Windows.Controls.StackPanel
-    $note = New-TextBlock (T 'AdvancedNote') '#f5d38a' 13; $note.Margin = '0,0,0,18'
-    $p.Children.Add($note) | Out-Null
-    foreach ($i in $sel.Advanced) { $p.Children.Add((New-ItemBlock $i $Lang)) | Out-Null }
-    $script:Panels['advanced'] = $p
-  }
   $script:Applying = $false
-  $script:Syncing = $false
-  $script:PanelChecks = @{}
-  $script:TabCounts = @{}
-  foreach ($id in $script:Panels.Keys) {
-    $p = $script:Panels[$id]
-    $script:PanelChecks[$id] = New-Object System.Collections.ArrayList
-    foreach ($child in $p.Children) {
-      if ($child -is [System.Windows.Controls.StackPanel]) {
-        foreach ($c in $child.Children) { 
-          if ($c -isnot [System.Windows.Controls.CheckBox]) { continue }
-          [void]$script:Checks.Add($c); [void]$script:PanelChecks[$id].Add($c)
-          $c.Add_Checked({ param($s) Sync-ToolboxCheck $s }); $c.Add_Unchecked({ param($s) Sync-ToolboxCheck $s })
-        }
-      }
-    }
-  }
-
-  $list = $w.FindName('CategoryList')
-  foreach ($id in $script:Panels.Keys) {
-    $li = New-Object System.Windows.Controls.ListBoxItem
-    $li.Tag = $id
-    $name = New-Object System.Windows.Controls.TextBlock
-    $name.Text = $(if ($id -eq 'advanced') { T 'Advanced' } else { ($Model.Feed.categories | Where-Object id -eq $id).title.$Lang })
-    $number = New-TextBlock '' '#8fb4ff' 13 'SemiBold'
-    [System.Windows.Controls.DockPanel]::SetDock($number, 'Right')
-    $row = New-Object System.Windows.Controls.DockPanel
-    [void]$row.Children.Add($number); [void]$row.Children.Add($name)
-    $script:TabCounts[$id] = $number
-    $li.Content = $row
-    [void]$list.Items.Add($li)
-  }
-  $host_ = $w.FindName('ItemsHost')
-  $panels = $script:Panels   # a closure gets its own $script: scope, so the panels travel as a local
-  $show = {
-    $id = $list.SelectedItem.Tag
-    $host_.Children.Clear()
-    $host_.Children.Add($panels[$id]) | Out-Null
-    $w.FindName('ItemsScroll').ScrollToTop()
-  }.GetNewClosure()
-  $list.Add_SelectionChanged($show)
-  $list.SelectedIndex = 0
-  & $show
+  $script:Closing = $false
+  $w.FindName('CategoryList').Add_SelectionChanged({ Show-ToolboxTab })
+  Show-ToolboxItems $Model
 
   Set-ToolboxOnline $w $Model.Offline
   $w.FindName('RetryButton').Add_Click({
-    $r = Get-ToolboxFeed -Url $FeedUrl -CachePath (Join-Path $InstallDir 'items.json')
-    Set-ToolboxOnline $script:Window $r.Offline
+    $script:Window.FindName('RetryButton').IsEnabled = $false
+    $script:Window.FindName('OfflineText').Text = T 'Loading'
+    $r = Get-ToolboxStartData
+    $script:Window.FindName('RetryButton').IsEnabled = $true
+    $script:Window.FindName('OfflineText').Text = T 'Offline'
+    if ($r.Offline -or $script:Applying) { return }
+    Show-ToolboxItems @{ Feed = $r.Feed; Selection = (Select-ToolboxItems -Feed $r.Feed -Os $script:Os) }
+    Set-ToolboxOnline $script:Window $false
   })
   $w.FindName('ApplyButton').Add_Click({ Start-ToolboxApply })
   $w.FindName('CancelButton').Content = T 'Cancel'
   $w.FindName('CancelButton').Add_Click({ Stop-ToolboxApply })
   $w.FindName('ClearButton').Content = T 'ClearAll'
   $w.FindName('ClearButton').Add_Click({ foreach ($c in @(Get-TickedChecks)) { $c.IsChecked = $false } })
+  $w.FindName('SkipButton').Content = T 'Skip'; $w.FindName('SkipButton').ToolTip = T 'SkipTip'
+  $w.FindName('SkipButton').Add_Click({ $script:CancelState.Skip = $true })
+  $w.FindName('LogButton').Content = T 'OpenLog'
+  $w.FindName('LogButton').Add_Click({ if ($script:LogPath -and (Test-Path $script:LogPath)) { Start-Process notepad.exe "`"$script:LogPath`"" } })
+  $w.FindName('RestartText').Text = T 'Restart'
+  $w.FindName('RestartButton').Content = T 'RestartNow'
+  $w.FindName('RestartButton').Add_Click({
+    if ($script:Applying) { return }
+    Show-ToolboxDialog (T 'RestartAsk') (T 'RestartText') (T 'RestartNow') (T 'Later') { Restart-ToolboxPc }
+  })
+  $w.FindName('DialogNo').Add_Click({ Hide-ToolboxDialog })
+  $w.FindName('DialogYes').Add_Click({ Hide-ToolboxDialog; & $script:DialogAction })
+  $w.Add_PreviewKeyDown({ param($s, $e) if ($e.Key -eq 'Escape' -and $script:Window.FindName('Dialog').Visibility -eq 'Visible') { Hide-ToolboxDialog; $e.Handled = $true } })
+
+  $w.FindName('MinButton').Add_Click({ $script:Window.WindowState = 'Minimized' })
+  $w.FindName('MaxButton').Add_Click({ $script:Window.WindowState = $(if ($script:Window.WindowState -eq 'Maximized') { 'Normal' } else { 'Maximized' }) })
+  $w.FindName('CloseButton').Add_Click({ $script:Window.Close() })
+  $w.Add_StateChanged({
+    $max = $script:Window.WindowState -eq 'Maximized'
+    $script:Window.FindName('Root').Margin = $(if ($max) { '8' } else { '0' })   # Windows hangs the frame of a maximized window over the edge
+    $script:Window.FindName('MaxButton').Content = [string][char]$(if ($max) { 0xE923 } else { 0xE922 })
+  })
+  $w.Add_Closing({ param($s, $e) Confirm-ToolboxClose $e })
+  $w.Add_Activated({ if (-not $script:Applying) { Update-ToolboxStates } })
+  Set-ToolboxSize $w ([System.Windows.SystemParameters]::WorkArea.Width) ([System.Windows.SystemParameters]::WorkArea.Height)
+  $icon = Join-Path $PSScriptRoot 'somov.ico'
+  if (Test-Path $icon) { try { $w.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([uri]$icon, 'None', 'OnLoad') } catch { } }
   $w
 }
 
@@ -837,11 +1171,13 @@ function Invoke-ToolboxApplyJob($ScriptPath, $Selections, $Queue, $Lang, $Cancel
     . $ScriptPath
     $script:Lang = $asked.Lang
     $script:Cancel = $asked.Cancel
+    if ($Cancel) { $script:LogPath = $Cancel.Log }
     $step = @{ Index = 0 }   # the batch takes the items in the order they were ticked
     $script:Report = { param($Stage, $Got, $Total) $Queue.Enqueue("::stage::$($step.Index)::$Stage::$Got::$Total") }
     $log = { param($Item, $r)
       $state = if ($r.Ok) { 'ok' } elseif ($r.Cancelled) { 'cancelled' } else { 'failed' }
       $Queue.Enqueue("::item::$($step.Index)::$state::$($r.Message)")
+      if ($r.Ok -and ($Item.restart -or $r.Restart)) { $Queue.Enqueue('::restart::') }
       $step.Index++
     }
     $res = Invoke-ToolboxBatch -Selections $Selections -Log $log
@@ -897,6 +1233,7 @@ function Step-ToolboxApply([string]$Line) {
     $mark, $text, $head = switch ($stage) {
       'download' { '↓', 'StDownload', 'Downloading' }
       'retry'    { '↓', 'StRetry', 'Downloading' }
+      'check'    { '●', 'StCheck', 'Checking' }
       'unpack'   { '●', 'StUnpack', 'Unpacking' }
       'install'  { '●', 'StInstall', 'Installing' }
       'run'      { '●', 'StRun', 'Working' }
@@ -904,6 +1241,11 @@ function Step-ToolboxApply([string]$Line) {
     }
     $script:Stage = $stage
     if (-not $script:CancelState.Requested) { $progress.Text = (T $head) -f $row.Title, ($index + 1), @($script:Rows).Count }
+    $w.FindName('SkipButton').Visibility = $(if ($stage -eq 'install') { 'Visible' } else { 'Collapsed' })
+    if ($stage -eq 'unpack' -and $total -gt 0) {
+      $w.FindName('DownloadBar').Value = $got / $total
+      $w.FindName('DownloadText').Text = "$([Math]::Floor(100 * $got / $total))%"
+    }
     if ($stage -eq 'download') {
       # The speed of the last 5 seconds: steady enough to read, quick enough to be true
       $now = [DateTime]::UtcNow
@@ -917,7 +1259,7 @@ function Step-ToolboxApply([string]$Line) {
     } else { $script:Samples.Clear() }
     if ($row.Stage -ne $stage) {
       $row.Stage = $stage; $row.Mark = $mark; $row.Text = T $text
-      Show-ToolboxDownload ($stage -in 'download', 'retry')
+      Show-ToolboxDownload ($stage -in 'download', 'retry' -or ($stage -eq 'unpack' -and $total -gt 0))
       Show-ToolboxRows $index
     }
     return $false
@@ -930,18 +1272,27 @@ function Step-ToolboxApply([string]$Line) {
     $row.Stage = 'end'
     $script:Samples.Clear()
     Show-ToolboxDownload $false
-    if ($state -eq 'ok') { $script:ApplyTicked[[int]$index].IsChecked = $false }   # done: not run again by the next Apply
+    $check = $script:ApplyTicked[[int]$index]
+    if ($state -eq 'ok' -and $check) { $check.IsChecked = $false }   # done: not run again by the next Apply
+    if ($state -eq 'failed' -and $script:LogPath) { $w.FindName('LogButton').Visibility = 'Visible' }
     Show-ToolboxRows ([int]$index)
     return $false
   }
+  if ($Line -eq '::restart::') { $w.FindName('RestartBanner').Visibility = 'Visible'; return $false }
   if ($Line -like '::done::*') {
     $parts = $Line -split '::'
     $script:Applying = $false
+    foreach ($c in $script:Checks) { $c.IsEnabled = $true }
+    foreach ($s in $script:States) { if ($s.Undo) { $s.Undo.IsEnabled = $true } }
+    $w.FindName('RestartButton').IsEnabled = $true
+    $w.FindName('SkipButton').Visibility = 'Collapsed'
+    Update-ToolboxStates
     Show-ToolboxDownload $false
     $w.FindName('CancelButton').Visibility = 'Collapsed'
     $w.FindName('ApplyButton').IsEnabled = $true
     Update-ToolboxSelection
     $progress.Text = ((T 'Summary') -f $parts[2], $parts[3]) + $(if ([int]$parts[4]) { ' ' + ((T 'SummaryCancel') -f $parts[4]) })
+    if ($script:Closing) { $w.Close() }
     return $true
   }
   [void]$script:ExtraLines.Add($Line)
@@ -957,19 +1308,26 @@ function Stop-ToolboxApply {
   $w.FindName('ProgressText').Text = T $(if ($script:Stage -in 'install', 'run', 'unpack') { 'CancelAfter' } else { 'Cancelling' })
 }
 
-# Runs the ticked items in a background runspace so the window stays alive while installers run
-function Start-ToolboxApply {
+function Restart-ToolboxPc { Start-Process shutdown.exe -ArgumentList '/r /t 0' -WindowStyle Hidden }
+
+# Runs the ticked items, or only $One (the Undo button), in a background runspace so the window stays alive while
+# installers run. The tick boxes are locked until the end
+function Start-ToolboxApply($One) {
   $w = $script:Window
-  $ticked = @(Get-TickedChecks)
-  if (-not $ticked.Count) { $w.FindName('ProgressText').Text = T 'NothingTicked'; return }
-  $selections = @($ticked | ForEach-Object { $_.Tag })
+  $ticked = $(if ($One) { @() } else { @(Get-TickedChecks) })
+  if (-not $One -and -not $ticked.Count) { $w.FindName('ProgressText').Text = T 'NothingTicked'; return }
+  $selections = $(if ($One) { @($One) } else { @($ticked | ForEach-Object { $_.Tag }) })
+  foreach ($c in $script:Checks) { $c.IsEnabled = $false }
+  foreach ($s in $script:States) { if ($s.Undo) { $s.Undo.IsEnabled = $false } }
+  $w.FindName('RestartButton').IsEnabled = $false
+  $w.FindName('LogButton').Visibility = 'Collapsed'
   $script:Applying = $true
   $script:ApplyTicked = $ticked
-  $script:Rows = @($ticked | ForEach-Object { @{ Title = Get-CheckTitle $_; Mark = '·'; Text = T 'StWaiting'; Stage = '' } })
+  $script:Rows = @($selections | ForEach-Object { @{ Title = $_.Title; Mark = '·'; Text = T 'StWaiting'; Stage = '' } })
   $script:ExtraLines = New-Object System.Collections.ArrayList
   $script:Samples = New-Object System.Collections.ArrayList
   $script:Stage = 'start'
-  $script:CancelState = [hashtable]::Synchronized(@{ Requested = $false })
+  $script:CancelState = [hashtable]::Synchronized(@{ Requested = $false; Skip = $false; Log = $script:LogPath })
   $w.FindName('ApplyButton').IsEnabled = $false
   $cancel = $w.FindName('CancelButton'); $cancel.IsEnabled = $true; $cancel.Visibility = 'Visible'
   Update-ToolboxSelection
@@ -1006,6 +1364,7 @@ function Start-ToolboxApply {
 
 $VersionUrl = 'https://somov.org/toolbox/version.json'
 $ScriptUrl = 'https://somov.org/toolbox/somov-toolbox.ps1'
+$IconUrl = 'https://somov.org/toolbox/somov.ico'
 
 function Test-FileHash([string]$Path, [string]$Sha256) {
   (Get-FileHash $Path -Algorithm SHA256).Hash -eq $Sha256.ToUpper()
@@ -1047,7 +1406,8 @@ function New-ToolboxShortcut([string]$Script, [string]$LinkPath) {
   $lnk = $shell.CreateShortcut($LinkPath)
   $lnk.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
   $lnk.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$Script`""
-  $lnk.IconLocation = "$env:SystemRoot\System32\imageres.dll,109"
+  $icon = Join-Path (Split-Path -Parent $Script) 'somov.ico'
+  $lnk.IconLocation = $(if (Test-Path $icon) { $icon } else { "$env:SystemRoot\System32\imageres.dll,109" })
   $lnk.Description = 'somov Toolbox'
   $lnk.Save()
 }
@@ -1057,7 +1417,7 @@ function New-ToolboxShortcut([string]$Script, [string]$LinkPath) {
 function Install-ToolboxCopy([string]$From = $PSScriptRoot, [string]$To = $InstallDir) {
   if ([IO.Path]::GetFullPath($From).TrimEnd('\') -eq [IO.Path]::GetFullPath($To).TrimEnd('\')) { return $null }
   New-Item -ItemType Directory -Force $To | Out-Null
-  foreach ($f in 'somov-toolbox.ps1', 'Start somov Toolbox.cmd', 'items.json') {
+  foreach ($f in 'somov-toolbox.ps1', 'Start somov Toolbox.cmd', 'items.json', 'somov.ico') {
     $src = Join-Path $From $f
     if ($f -eq 'somov-toolbox.ps1' -or (Test-Path $src)) { Copy-Item $src -Destination $To -Force }
   }
@@ -1071,31 +1431,151 @@ function Clear-ToolboxWork([string]$Path = $WorkDir) {
   if (Test-Path $Path) { Remove-Item $Path -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
+# The installed folder holds what later runs as administrator, so only administrators may write there. (A folder made in
+# ProgramData lets every program add files.) Done once; SIDs instead of names, which differ by language
+function Protect-ToolboxFolder([string]$Path = (Split-Path -Parent $InstallDir)) {
+  try {
+    if (-not (Test-Path $Path) -or (Get-Acl $Path).AreAccessRulesProtected) { return }
+    $quiet = { param($a) Start-Process icacls.exe -ArgumentList $a -WindowStyle Hidden -Wait }
+    & $quiet "`"$Path`" /setowner *S-1-5-32-544 /T /C /Q"
+    & $quiet "`"$Path`" /inheritance:r /grant:r *S-1-5-18:(OI)(CI)F *S-1-5-32-544:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX /C /Q"
+    & $quiet "`"$Path\*`" /reset /T /C /Q"
+  } catch { }
+}
+
+# Copies from before 1.1.0 have no icon of their own: it is downloaded once, and the shortcut on the desktop gets it
+function Update-ToolboxIcon([string]$Folder = $InstallDir, [string[]]$Desktops = @([Environment]::GetFolderPath('CommonDesktopDirectory'), [Environment]::GetFolderPath('Desktop'))) {
+  try {
+    $icon = Join-Path $Folder 'somov.ico'
+    if (-not (Test-Path $icon)) { Receive-ToolboxFile $IconUrl $icon 1 1 5 }
+    foreach ($d in $Desktops) {
+      $link = Join-Path $d 'somov Toolbox.lnk'
+      if ((Test-Path $link) -and (New-Object -ComObject WScript.Shell).CreateShortcut($link).IconLocation -notlike "$icon*") {
+        New-ToolboxShortcut (Join-Path $Folder 'somov-toolbox.ps1') $link
+      }
+    }
+  } catch { }
+}
+
 # ---------------------------------------------------------------- start
+
+# One toolbox at a time: two would delete each other's downloads. $false: another one is running, and it was asked to show itself
+function Enter-ToolboxInstance([string]$Name = 'Global\somov-toolbox', [int]$Wait = 5000) {
+  try {
+    $script:Wake = New-Object Threading.EventWaitHandle $false, 'AutoReset', "$Name-show"
+    $script:Mutex = New-Object Threading.Mutex $false, $Name
+    try {
+      if ($script:Mutex.WaitOne(0)) { return $true }
+      [void]$script:Wake.Set()
+      return $script:Mutex.WaitOne($Wait)   # it may be the same toolbox, just starting its new version
+    } catch [Threading.AbandonedMutexException] { return $true }
+  } catch { return $true }   # started by another user: work without the lock
+}
+
+function Exit-ToolboxInstance {
+  if ($script:Mutex) { try { $script:Mutex.ReleaseMutex() } catch { }; $script:Mutex.Dispose(); $script:Mutex = $null }
+  if ($script:Wake) { $script:Wake.Dispose(); $script:Wake = $null }
+}
+
+# The body of the background job at the start: the new version, the icon, the list
+function Invoke-ToolboxStartJob($ScriptPath, $Full) {
+  . $ScriptPath
+  if ($Full) {
+    if (Update-Toolbox) { return @{ Updated = $true } }
+    Update-ToolboxIcon
+  }
+  Get-ToolboxFeed -Url $FeedUrl -CachePath (Join-Path $InstallDir 'items.json')
+}
+
+# Runs it while the window (or the small "loading" one) stays alive. After $Seconds the list kept from the last time is used
+function Get-ToolboxStartData([bool]$Full, [int]$Seconds = 20) {
+  $ps = [powershell]::Create()
+  [void]$ps.AddScript(${function:Invoke-ToolboxStartJob}.ToString()).AddArgument($PSCommandPath).AddArgument($Full)
+  $job = $ps.BeginInvoke()
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  $frame = New-Object System.Windows.Threading.DispatcherFrame
+  $timer = New-Object System.Windows.Threading.DispatcherTimer
+  $timer.Interval = [TimeSpan]::FromMilliseconds(40)
+  $timer.Add_Tick({ if ($job.IsCompleted -or $clock.Elapsed.TotalSeconds -gt $Seconds) { $timer.Stop(); $frame.Continue = $false } }.GetNewClosure())
+  $timer.Start()
+  [System.Windows.Threading.Dispatcher]::PushFrame($frame)
+  $r = $null
+  if ($job.IsCompleted) { try { $r = $ps.EndInvoke($job) | Where-Object { $_ -is [hashtable] } | Select-Object -Last 1 } catch { }; $ps.Dispose() }
+  else { [void]$ps.BeginStop($null, $null) }
+  if ($r) { return $r }
+  $cache = Join-Path $InstallDir 'items.json'
+  $feed = try { Get-Content $cache -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { [pscustomobject]@{ categories = @(); items = @() } }
+  @{ Feed = $feed; Offline = $true }
+}
+
+# Something to look at while the list is loading
+function New-ToolboxSplash {
+  Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
+  $w = [Windows.Markup.XamlReader]::Parse(@'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="somov Toolbox" Width="340" Height="120" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" UseLayoutRounding="True">
+  <Border Background="#0f1115" BorderBrush="#2b303a" BorderThickness="1" CornerRadius="14" Padding="26,0">
+    <StackPanel VerticalAlignment="Center">
+      <TextBlock Text="somov Toolbox" FontSize="20" FontWeight="Bold" Foreground="#f0f2f5"/>
+      <TextBlock x:Name="Text" FontSize="13" Foreground="#a9b0bc" Margin="0,4,0,12"/>
+      <Grid Height="4" ClipToBounds="True">
+        <Border Background="#20242d" CornerRadius="2"/>
+        <Border Background="#2563eb" CornerRadius="2" Width="90" HorizontalAlignment="Left">
+          <Border.RenderTransform><TranslateTransform x:Name="Move" X="-90"/></Border.RenderTransform>
+          <Border.Triggers><EventTrigger RoutedEvent="Border.Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-90" To="290" Duration="0:0:1.1"/>
+          </Storyboard></BeginStoryboard></EventTrigger></Border.Triggers>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </Border>
+</Window>
+'@)
+  $w.FindName('Text').Text = T 'Loading'
+  $w
+}
 
 function Start-Toolbox {
   if (-not (Test-IsAdmin)) {
     try { Start-Process powershell.exe -Verb RunAs -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$PSCommandPath`"" } catch { }
     return
   }
+  if (-not (Enter-ToolboxInstance)) { return }
   # A downloaded copy installs itself and continues from ProgramData; the installed copy updates itself
   $installed = try { Install-ToolboxCopy } catch { $null }
-  if (-not $installed -and (Update-Toolbox)) { $installed = Join-Path $InstallDir 'somov-toolbox.ps1' }
-  if ($installed) {
-    Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$installed`""
-    return
-  }
+  if ($installed) { Protect-ToolboxFolder; Restart-Toolbox $installed; return }
+  Protect-ToolboxFolder
+  $script:LogPath = Join-Path $InstallDir 'toolbox.log'
+  $splash = New-ToolboxSplash
+  $splash.Show()
   Clear-ToolboxWork
-  $lang = Get-ToolboxLanguage (Get-UICulture).Name
-  $r = Get-ToolboxFeed -Url $FeedUrl -CachePath (Join-Path $InstallDir 'items.json')
-  if (-not @($r.Feed.items).Count) {
-    $local = Join-Path $PSScriptRoot 'items.json'
-    if (Test-Path $local) { $r = @{ Feed = (Get-Content $local -Raw -Encoding UTF8 | ConvertFrom-Json); Offline = $true } }
-  }
+  $r = Get-ToolboxStartData $true
+  if ($r.Updated) { $splash.Close(); Restart-Toolbox (Join-Path $InstallDir 'somov-toolbox.ps1'); return }
   $os = Get-OsFamily ([int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuild)
   $model = @{ Feed = $r.Feed; Offline = $r.Offline; Os = $os; Selection = (Select-ToolboxItems -Feed $r.Feed -Os $os); OsText = (Get-OsText); Updated = (Test-ToolboxUpdated) }
-  $w = New-ToolboxWindow -Model $model -Lang $lang
+  Write-ToolboxLog "start $ToolboxVersion, $($model.OsText)$(if ($r.Offline) { ', offline' })"
+  $w = New-ToolboxWindow -Model $model -Lang (Get-ToolboxLanguage (Get-UICulture).Name)
+  $script:Splash = $splash
+  $w.Add_ContentRendered({ $script:Splash.Close() })
+  # A second start of the toolbox only brings this window to the front
+  $timer = New-Object System.Windows.Threading.DispatcherTimer
+  $timer.Interval = [TimeSpan]::FromMilliseconds(300)
+  $timer.Add_Tick({
+    if ($script:Wake -and $script:Wake.WaitOne(0)) {
+      if ($script:Window.WindowState -eq 'Minimized') { $script:Window.WindowState = 'Normal' }
+      $script:Window.Topmost = $true; [void]$script:Window.Activate(); $script:Window.Topmost = $false
+    }
+  })
+  $timer.Start()
   [void]$w.ShowDialog()
+  $timer.Stop()
+  Exit-ToolboxInstance
+}
+
+function Restart-Toolbox([string]$Script) {
+  Exit-ToolboxInstance
+  Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', "`"$Script`""
 }
 
 if ($MyInvocation.InvocationName -ne '.') { Start-Toolbox }

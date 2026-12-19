@@ -88,10 +88,34 @@ test('the zip holds the script, the launcher and the offline list', () => {
   for (const f of ['somov-toolbox.ps1', 'Start somov Toolbox.cmd', 'items.json']) assert.ok(list.includes(f), f);
 });
 
-test('programs carry their size, small registry files do not', () => {
+test('every file the toolbox starts has a size and a SHA-256, undo files too', () => {
   const live = JSON.parse(readFileSync(new URL('../toolbox/items.json', import.meta.url), 'utf8'));
-  const size = id => live.items.find(i => i.id === id).files[0].size;
-  assert.ok(size('acrobat-reader') > 100e6);
-  assert.ok(size('winrar') > 1e6);
-  assert.equal(size('num-lock'), undefined);
+  for (const i of live.items) {
+    for (const f of [...i.files, ...(i.undo ? [i.undo] : [])]) {
+      assert.match(f.sha256 ?? '', /^[0-9a-f]{64}$/, `${i.id} ${f.name}`);
+      assert.ok(f.size > 0, `${i.id} ${f.name}`);
+    }
+  }
+  assert.ok(live.items.filter(i => i.undo).length >= 11);
+  assert.equal(live.items.find(i => i.id === 'store-method-2').start, 'Add-Store.cmd');
+});
+
+test('files from this repo are published byte for byte, otherwise the hash would not match', () => {
+  const live = JSON.parse(readFileSync(new URL('../toolbox/items.json', import.meta.url), 'utf8'));
+  const own = live.items.flatMap(i => [...i.files, ...(i.undo ? [i.undo] : [])]).filter(f => f.url.startsWith('https://somov.org/'));
+  assert.ok(own.length > 10);
+  for (const f of own) {
+    const attr = execFileSync('git', ['check-attr', 'text', '--', new URL(f.url).pathname.slice(1)], { cwd: root, encoding: 'utf8' });
+    assert.match(attr, /text: unset/, f.url);
+  }
+});
+
+test('every item has a text in both languages, without "Windows 10." prefixes and instructions for files', () => {
+  const live = JSON.parse(readFileSync(new URL('../toolbox/items.json', import.meta.url), 'utf8'));
+  for (const i of live.items) {
+    for (const lang of ['en', 'ru']) {
+      assert.ok(i.desc?.[lang], `${i.id} ${lang}`);
+      assert.doesNotMatch(i.desc[lang], /^(For|Для) Windows|\.reg|\.bat|\.cmd|Распакуйте|Unpack the/, i.id);
+    }
+  }
 });

@@ -53,8 +53,8 @@
     "ru": "Исправить Drag & Drop под Администратором"
    },
    "desc": {
-    "en": "In Windows 11, Drag & Drop doesn’t work under the Administrator account. This .reg file fixes it.",
-    "ru": "В Windows 11 под учётной записью Администратор не работает Drag & Drop. Этот .reg файл решает проблему."
+    "en": "Drag and drop does not work under the Administrator account in Windows 11. This fixes it.",
+    "ru": "Под учётной записью «Администратор» в Windows 11 не работает перетаскивание файлов. Этот пункт его возвращает."
    },
    "advanced": false,
    "os": "11",
@@ -62,9 +62,19 @@
    "files": [
     {
      "url": "https://dl3.somov.org/enable_dragdrop.reg",
-     "name": "enable_dragdrop.reg"
+     "name": "enable_dragdrop.reg",
+     "size": 148,
+     "sha256": "30030cbed7d2a19af5ab94734169386bebb654c27e78bb71aa2a2ff0d74e39e0",
+     "check": [
+      {
+       "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+       "name": "EnableLUA",
+       "value": 1
+      }
+     ]
     }
    ],
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/drag-and-drop",
     "ru": "https://somov.org/ru/tweaks/drag-and-drop"
@@ -78,8 +88,8 @@
     "ru": "Отключить вкладки в Проводнике"
    },
    "desc": {
-    "en": "For Windows 11. Relevant for old or low-performance computers.",
-    "ru": "Для Windows 11. Актуально для старых и слабых компьютеров."
+    "en": "File Explorer opens without tabs. Useful on old and slow computers.",
+    "ru": "Проводник открывается без вкладок. Полезно на старых и слабых компьютерах."
    },
    "advanced": false,
    "os": "11",
@@ -87,9 +97,25 @@
    "files": [
     {
      "url": "https://dl3.somov.org/DisableExplorersTabs.reg",
-     "name": "DisableExplorersTabs.reg"
+     "name": "DisableExplorersTabs.reg",
+     "size": 2523,
+     "sha256": "f6d608d70814460084b78deeb4a265715007a95bfd6baaeeb4ac875b21588d07",
+     "check": [
+      {
+       "key": "HKCU\\Software\\Classes\\CLSID\\{2aa9162e-c906-4dd9-ad0b-3d24a8eef5a0}\\InProcServer32",
+       "name": "",
+       "value": "C:\\Windows\\System32\\Windows.UI.FileExplorer.dll_"
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/explorer-tabs.reg",
+    "name": "explorer-tabs.reg",
+    "size": 210,
+    "sha256": "932d083f37425df02494bced4e74b6cdbae5a9aac4a0a7f13e04d4304ce20dfb"
+   },
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/explorer-tabs",
     "ru": "https://somov.org/ru/tweaks/explorer-tabs"
@@ -103,8 +129,8 @@
     "ru": "Старое контекстное меню"
    },
    "desc": {
-    "en": "For Windows 11. Brings back the context menu from Windows 10.",
-    "ru": "Для Windows 11. Возвращает контекстное меню, как в Windows 10."
+    "en": "The right-click menu becomes full at once, as in Windows 10.",
+    "ru": "По правому щелчку сразу открывается полное меню, как в Windows 10."
    },
    "advanced": false,
    "os": "11",
@@ -112,9 +138,25 @@
    "files": [
     {
      "url": "https://dl3.somov.org/OldContextMenu.reg",
-     "name": "OldContextMenu.reg"
+     "name": "OldContextMenu.reg",
+     "size": 233,
+     "sha256": "ebf46cca296f48f50d6c566226ce75bd0bb0546c8808bcd8f0cbbd6136e1692a",
+     "check": [
+      {
+       "key": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+       "name": "",
+       "value": ""
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/old-context-menu.reg",
+    "name": "old-context-menu.reg",
+    "size": 124,
+    "sha256": "481e51d295ecdb09965dc0b66b5cd5690c231b327d5b6b552c77d9160fa4b049"
+   },
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/old-context-menu",
     "ru": "https://somov.org/ru/tweaks/old-context-menu"
@@ -128,8 +170,8 @@
     "ru": "Чистая панель задач Windows 10"
    },
    "desc": {
-    "en": "For Windows 10. Turns the wide search box into an icon and hides Task View, Cortana, People, Meet Now and News. Works after a restart.",
-    "ru": "Для Windows 10. Вместо широкой строки поиска остаётся значок, убираются «Представление задач», Кортана, «Люди», «Провести собрание» и новости. Сработает после перезагрузки."
+    "en": "The wide search box becomes an icon; Task View, Cortana, People, Meet Now and News are hidden.",
+    "ru": "Вместо широкой строки поиска остаётся значок, убираются «Представление задач», Кортана, «Люди», «Провести собрание» и новости."
    },
    "advanced": false,
    "os": "10",
@@ -137,9 +179,35 @@
    "files": [
     {
      "url": "https://somov.org/toolbox/win10/Win10_CleanTaskbar.reg",
-     "name": "Win10_CleanTaskbar.reg"
+     "name": "Win10_CleanTaskbar.reg",
+     "size": 644,
+     "sha256": "51702d81e3c7f6aa186d6faddb9c00e81cd299e3e828e183f8845d3857ae1f24",
+     "check": [
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+       "name": "SearchboxTaskbarMode",
+       "value": 1
+      },
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "name": "ShowTaskViewButton",
+       "value": 0
+      },
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+       "name": "HideSCAMeetNow",
+       "value": 1
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/win10-clean-taskbar.reg",
+    "name": "win10-clean-taskbar.reg",
+    "size": 566,
+    "sha256": "79fa611c1bd0b116a1df8bc5eec9499485ca2fc1ff1d14bb4689aa831d0ee4f7"
+   },
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/win10-clean-taskbar",
     "ru": "https://somov.org/ru/tweaks/win10-clean-taskbar"
@@ -153,8 +221,8 @@
     "ru": "Тёмная тема Windows 10"
    },
    "desc": {
-    "en": "For Windows 10. Turns on the dark theme for windows, apps and the taskbar. Works fully after a restart.",
-    "ru": "Для Windows 10. Включает тёмную тему для окон, приложений и панели задач. Полностью сработает после перезагрузки."
+    "en": "The dark theme for windows, apps and the taskbar.",
+    "ru": "Тёмная тема для окон, приложений и панели задач."
    },
    "advanced": false,
    "os": "10",
@@ -162,9 +230,30 @@
    "files": [
     {
      "url": "https://somov.org/toolbox/win10/Win10_DarkTheme.reg",
-     "name": "Win10_DarkTheme.reg"
+     "name": "Win10_DarkTheme.reg",
+     "size": 197,
+     "sha256": "dcc67f2c6f7928933da65ee5908783a321da2d10124f1a20b9e4089794371bb9",
+     "check": [
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+       "name": "AppsUseLightTheme",
+       "value": 0
+      },
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+       "name": "SystemUsesLightTheme",
+       "value": 0
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/win10-dark-theme.reg",
+    "name": "win10-dark-theme.reg",
+    "size": 197,
+    "sha256": "48bca25461a92f680a4564fece74799b3975992e7a5e2790e0a179d5d463baad"
+   },
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/win10-dark-theme",
     "ru": "https://somov.org/ru/tweaks/win10-dark-theme"
@@ -178,8 +267,8 @@
     "ru": "«Этот компьютер» на рабочем столе и в Проводнике"
    },
    "desc": {
-    "en": "For Windows 10. Adds the This PC icon to the desktop, and File Explorer opens on This PC instead of Quick access. Works after a restart.",
-    "ru": "Для Windows 10. Добавляет значок «Этот компьютер» на рабочий стол, а Проводник открывается на нём, а не на «Быстром доступе». Сработает после перезагрузки."
+    "en": "The This PC icon on the desktop, and File Explorer opens on This PC instead of Quick access.",
+    "ru": "Значок «Этот компьютер» появляется на рабочем столе, и Проводник открывается на нём, а не на «Быстром доступе»."
    },
    "advanced": false,
    "os": "10",
@@ -187,9 +276,30 @@
    "files": [
     {
      "url": "https://somov.org/toolbox/win10/Win10_ThisPC.reg",
-     "name": "Win10_ThisPC.reg"
+     "name": "Win10_ThisPC.reg",
+     "size": 310,
+     "sha256": "5d68f54f57c8771aaf24d17494089d36aaf75f2d7345237209420d9919df197d",
+     "check": [
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "name": "LaunchTo",
+       "value": 1
+      },
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel",
+       "name": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}",
+       "value": 0
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/win10-this-pc.reg",
+    "name": "win10-this-pc.reg",
+    "size": 284,
+    "sha256": "39c1726e2769611222ed036266c1efabed3357fc9797dd3006c66c99a6a70341"
+   },
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/win10-this-pc",
     "ru": "https://somov.org/ru/tweaks/win10-this-pc"
@@ -203,8 +313,8 @@
     "ru": "Убрать «Объёмные объекты» из Проводника"
    },
    "desc": {
-    "en": "For Windows 10. Hides the 3D Objects folder in This PC. The folder itself and its files stay in your profile.",
-    "ru": "Для Windows 10. Убирает папку «Объёмные объекты» из «Этого компьютера». Сама папка и файлы в ней остаются в вашем профиле."
+    "en": "Hides the 3D Objects folder in This PC. The folder itself and its files stay in your profile.",
+    "ru": "Убирает папку «Объёмные объекты» из «Этого компьютера». Сама папка и файлы в ней остаются в вашем профиле."
    },
    "advanced": false,
    "os": "10",
@@ -212,9 +322,24 @@
    "files": [
     {
      "url": "https://somov.org/toolbox/win10/Win10_Remove3DObjects.reg",
-     "name": "Win10_Remove3DObjects.reg"
+     "name": "Win10_Remove3DObjects.reg",
+     "size": 322,
+     "sha256": "48f850f27358fd172334bcd21fb9554bcb4078fdeb5e9366349e2e2f35b86ed1",
+     "check": [
+      {
+       "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{0DB7E03F-FC29-4DC6-9020-FF41B59E513A}",
+       "exists": false
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/win10-3d-objects.reg",
+    "name": "win10-3d-objects.reg",
+    "size": 320,
+    "sha256": "5473ed93c62707e85e91d93b4fc2403ff82ace10a4cfb2b30024e7e743d94180"
+   },
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/win10-3d-objects",
     "ru": "https://somov.org/ru/tweaks/win10-3d-objects"
@@ -228,8 +353,8 @@
     "ru": "Секунды в часах на панели задач"
    },
    "desc": {
-    "en": "For Windows 10. The taskbar clock shows seconds. Works after a restart.",
-    "ru": "Для Windows 10. Часы на панели задач показывают секунды. Сработает после перезагрузки."
+    "en": "The taskbar clock shows seconds.",
+    "ru": "Часы на панели задач показывают секунды."
    },
    "advanced": false,
    "os": "10",
@@ -237,9 +362,25 @@
    "files": [
     {
      "url": "https://somov.org/toolbox/win10/Win10_ClockSeconds.reg",
-     "name": "Win10_ClockSeconds.reg"
+     "name": "Win10_ClockSeconds.reg",
+     "size": 164,
+     "sha256": "a908ea674d49a34921c6dbd23d73e354fd8571032b74827780d595661897479e",
+     "check": [
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+       "name": "ShowSecondsInSystemClock",
+       "value": 1
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/win10-clock-seconds.reg",
+    "name": "win10-clock-seconds.reg",
+    "size": 151,
+    "sha256": "f21560442980bd217b33a941e630de20cea739f74da8a0aaad190fb83102aa2a"
+   },
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/win10-clock-seconds",
     "ru": "https://somov.org/ru/tweaks/win10-clock-seconds"
@@ -253,8 +394,8 @@
     "ru": "Классический Блокнот"
    },
    "desc": {
-    "en": "For Windows 11. Brings back the classic Notepad.",
-    "ru": "Для Windows 11. Возвращает классический Блокнот."
+    "en": "Text files open in the old Notepad, without tabs and the assistant.",
+    "ru": "Текстовые файлы открываются в старом Блокноте, без вкладок и помощника."
    },
    "advanced": false,
    "os": "11",
@@ -262,7 +403,16 @@
    "files": [
     {
      "url": "https://dl3.somov.org/notepad.reg",
-     "name": "notepad.reg"
+     "name": "notepad.reg",
+     "size": 503,
+     "sha256": "20c228954d7396c4c6ff4e81ecf892000290af3baf2ff467317e5a22e20129de",
+     "check": [
+      {
+       "key": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\notepad.exe",
+       "name": "UseFilter",
+       "value": 0
+      }
+     ]
     }
    ],
    "page": {
@@ -278,8 +428,8 @@
     "ru": "Классический Windows Media Player"
    },
    "desc": {
-    "en": "For Windows 11. Brings back the classic Windows Media Player.",
-    "ru": "Для Windows 11. Возвращает классический Windows Media Player."
+    "en": "Turns on the old Windows Media Player.",
+    "ru": "Включает старый проигрыватель Windows Media Player."
    },
    "advanced": false,
    "os": "11",
@@ -287,7 +437,16 @@
    "files": [
     {
      "url": "https://dl3.somov.org/WinMediaPlayer.cmd",
-     "name": "WinMediaPlayer.cmd"
+     "name": "WinMediaPlayer.cmd",
+     "size": 915,
+     "sha256": "0a5644107359f0a514e7e7488b2495c74fe28dddf51bd0034fd52a4ce784f21e",
+     "check": [
+      {
+       "file": [
+        "%ProgramFiles%\\Windows Media Player\\wmplayer.exe"
+       ]
+      }
+     ]
     }
    ],
    "page": {
@@ -303,8 +462,8 @@
     "ru": "Классический Windows Photo Viewer"
    },
    "desc": {
-    "en": "For Windows 11. Brings back the classic Windows Photo Viewer.",
-    "ru": "Для Windows 11. Возвращает классический Windows Photo Viewer."
+    "en": "The old photo viewer can be chosen for pictures again: “Open with” → “Windows Photo Viewer”.",
+    "ru": "Старый просмотр фотографий снова можно выбрать для картинок: «Открыть с помощью» → «Просмотр фотографий Windows»."
    },
    "advanced": false,
    "os": "11",
@@ -312,9 +471,24 @@
    "files": [
     {
      "url": "https://dl3.somov.org/WinPhotoViewer.reg",
-     "name": "WinPhotoViewer.reg"
+     "name": "WinPhotoViewer.reg",
+     "size": 2570,
+     "sha256": "4fadddc00b391df56128726028a827db41ef36a9d635236118280254dfefd095",
+     "check": [
+      {
+       "key": "HKLM\\SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations",
+       "name": ".jpg",
+       "value": "PhotoViewer.FileAssoc.Tiff"
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/classic-photo-viewer.reg",
+    "name": "classic-photo-viewer.reg",
+    "size": 345,
+    "sha256": "90b0cf343d93b4bf4d0451552291085208cf5e556788d81ebf7a214451f0d549"
+   },
    "page": {
     "en": "https://somov.org/tweaks/classic-photo-viewer",
     "ru": "https://somov.org/ru/tweaks/classic-photo-viewer"
@@ -328,17 +502,32 @@
     "ru": "Num Lock включён по умолчанию"
    },
    "desc": {
-    "en": "Num Lock is enabled when Windows starts.",
-    "ru": "При запуске Windows Num Lock будет включён."
+    "en": "Num Lock is on when Windows starts.",
+    "ru": "Num Lock включён сразу при запуске Windows."
    },
    "advanced": false,
    "kind": "reg",
    "files": [
     {
      "url": "https://dl3.somov.org/NumLockOnDefault.reg",
-     "name": "NumLockOnDefault.reg"
+     "name": "NumLockOnDefault.reg",
+     "size": 119,
+     "sha256": "91d3e4dfc448f191ce17b5227ee0788ab9b8d5e8b34817e06974d0e38150d9eb",
+     "check": [
+      {
+       "key": "HKU\\.DEFAULT\\Control Panel\\Keyboard",
+       "name": "InitialKeyboardIndicators",
+       "value": "2"
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/num-lock.reg",
+    "name": "num-lock.reg",
+    "size": 128,
+    "sha256": "1cc8aefa9a57119b46657147cba956358999b6b577e6696dfa57c942fcccc251"
+   },
    "page": {
     "en": "https://somov.org/tweaks/num-lock",
     "ru": "https://somov.org/ru/tweaks/num-lock"
@@ -352,17 +541,26 @@
     "ru": "Русификация системы"
    },
    "desc": {
-    "en": "Russification of Windows.",
-    "ru": "Русификация Windows."
+    "en": "Downloads the Russian language from Microsoft and makes it the language of Windows. It takes several minutes.",
+    "ru": "Скачивает русский язык у Microsoft и делает его языком Windows. Занимает несколько минут."
    },
    "advanced": false,
    "kind": "script",
    "files": [
     {
-     "url": "https://dl3.somov.org/Russification.bat",
-     "name": "Russification.bat"
+     "url": "https://somov.org/toolbox/scripts/Russification.cmd",
+     "name": "Russification.cmd",
+     "size": 497,
+     "sha256": "388c2b87d1d384761cfa481bf64f85ddd6e4b54565e3267d172c2423053fea4a",
+     "check": [
+      {
+       "key": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\MUI\\UILanguages\\ru-RU",
+       "exists": true
+      }
+     ]
     }
    ],
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/russification",
     "ru": "https://somov.org/ru/tweaks/russification"
@@ -376,8 +574,8 @@
     "ru": "Удалить Microsoft Edge"
    },
    "desc": {
-    "en": "Remove Edge by ShadowWhisperer removes Microsoft Edge.",
-    "ru": "Remove Edge от ShadowWhisperer удаляет Microsoft Edge."
+    "en": "Removes the Edge browser with the Remove Edge program by ShadowWhisperer.",
+    "ru": "Удаляет браузер Edge программой Remove Edge от ShadowWhisperer."
    },
    "warning": {
     "en": "Removing Edge may cause an update failure loop. Install Edge, install all Windows updates, then remove Edge.",
@@ -389,7 +587,8 @@
     {
      "url": "https://dl3.somov.org/Remove-Edge.exe",
      "name": "Remove-Edge.exe",
-     "size": 9620168
+     "size": 9620168,
+     "sha256": "95bdaffa989f146eb0956851b4fbe70540ef6d279bdc9b809950691422ee53d2"
     }
    ],
    "page": {
@@ -405,8 +604,8 @@
     "ru": "Выключить телеметрию в Windows 10"
    },
    "desc": {
-    "en": "A script that turns off telemetry in Windows 10.",
-    "ru": "Скрипт, который выключает телеметрию в Windows 10."
+    "en": "Turns off the collection of data about you: services, tasks and settings of Windows 10.",
+    "ru": "Выключает сбор данных о вас: службы, задания и настройки Windows 10."
    },
    "advanced": false,
    "os": "10",
@@ -414,9 +613,19 @@
    "files": [
     {
      "url": "https://dl3.somov.org/Turn%20Off%20Telemetry%20in%20Windows%2010.cmd",
-     "name": "Turn Off Telemetry in Windows 10.cmd"
+     "name": "Turn Off Telemetry in Windows 10.cmd",
+     "size": 8069,
+     "sha256": "4973b0af3ad5866c60499621f17c148510ba822e97dfde744019542141794162",
+     "check": [
+      {
+       "key": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack",
+       "name": "Start",
+       "value": 4
+      }
+     ]
     }
    ],
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/turn-off-telemetry",
     "ru": "https://somov.org/ru/tweaks/turn-off-telemetry"
@@ -430,8 +639,8 @@
     "ru": "DoNotSpy11"
    },
    "desc": {
-    "en": "One of the ways to disable telemetry (spying and advertisement) after installing Windows 10 and 11.",
-    "ru": "Один из способов отключить телеметрию (слежку и рекламу) после установки Windows 10 и 11."
+    "en": "A program that turns off telemetry and ads. You choose what to turn off.",
+    "ru": "Программа, которая отключает телеметрию и рекламу. Что отключить, выбираете вы."
    },
    "advanced": false,
    "kind": "exe",
@@ -439,7 +648,8 @@
     {
      "url": "https://dl3.somov.org/DoNotSpy11-1.3.0.0-Setup.exe",
      "name": "DoNotSpy11-1.3.0.0-Setup.exe",
-     "size": 2497846
+     "size": 2497846,
+     "sha256": "3896f1f86ecc6c5886e7bb0d135ab51832335292d491eb860a2d15a414e600cb"
     }
    ],
    "page": {
@@ -455,17 +665,32 @@
     "ru": "Пауза обновлений Windows на 100 лет"
    },
    "desc": {
-    "en": "After applying the file: Settings → Update & Security → Pause updates for 7 days → Advanced Options → scroll “Pause until” to the date you wish.",
-    "ru": "После применения файла: Настройки → Обновление и безопасность → Приостановить обновления на 7 дн. → Дополнительные параметры → в «Приостановить до» выберите нужную дату."
+    "en": "Then open the update settings of Windows → “Advanced options” → “Pause until” and choose any date, even many years ahead.",
+    "ru": "После этого откройте в параметрах Windows раздел обновлений → «Дополнительные параметры» → «Приостановить до» и выберите любую дату, хоть через много лет."
    },
    "advanced": true,
    "kind": "reg",
    "files": [
     {
      "url": "https://dl3.somov.org/PauseUpdate100Years.reg",
-     "name": "PauseUpdate100Years.reg"
+     "name": "PauseUpdate100Years.reg",
+     "size": 152,
+     "sha256": "8af5362fcf36a11798e42afd9aa68031828005ca3738a06270ace9bd78bd9267",
+     "check": [
+      {
+       "key": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+       "name": "FlightSettingsMaxPauseDays",
+       "value": 36500
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/pause-updates.reg",
+    "name": "pause-updates.reg",
+    "size": 139,
+    "sha256": "8c23385539f3767ed1c1abbe7e9ef4039b077f4efebe47337391e2e7ddde4387"
+   },
    "page": {
     "en": "https://somov.org/tweaks/pause-updates",
     "ru": "https://somov.org/ru/tweaks/pause-updates"
@@ -479,17 +704,42 @@
     "ru": "Отключить «Открыть файл – предупреждение системы безопасности»"
    },
    "desc": {
-    "en": "Disables this prompt when launching certain programs. Run the file as Administrator; a restart or signing out and back in may be required.",
-    "ru": "Отключает этот запрос при запуске некоторых программ. Запустите файл от имени администратора; может потребоваться перезагрузка или повторный вход в систему."
+    "en": "Windows no longer asks “Do you want to open this file?” for downloaded programs.",
+    "ru": "Windows больше не спрашивает «Открыть этот файл?» для скачанных программ."
+   },
+   "warning": {
+    "en": "It also turns off SmartScreen, the check of downloaded programs.",
+    "ru": "Вместе с этим отключается SmartScreen, проверка скачанных программ."
    },
    "advanced": false,
    "kind": "script",
    "files": [
     {
      "url": "https://dl3.somov.org/Disable_security_warning.bat",
-     "name": "Disable_security_warning.bat"
+     "name": "Disable_security_warning.bat",
+     "size": 1835,
+     "sha256": "731e2f7d0a22ef98668b4272aac0f756dc1bb36d436bb5aad8a7fa97ef5a8efa",
+     "check": [
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments",
+       "name": "SaveZoneInformation",
+       "value": 1
+      },
+      {
+       "key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Zones\\3",
+       "name": "1806",
+       "value": 0
+      }
+     ]
     }
    ],
+   "undo": {
+    "url": "https://somov.org/toolbox/undo/disable-security-warning.reg",
+    "name": "disable-security-warning.reg",
+    "size": 951,
+    "sha256": "8e636f67f8317b568766e5decad56b1fd8479ae61038fa63af2d934af477ff97"
+   },
+   "restart": true,
    "page": {
     "en": "https://somov.org/tweaks/disable-security-warning",
     "ru": "https://somov.org/ru/tweaks/disable-security-warning"
@@ -503,8 +753,8 @@
     "ru": "Полностью отключить Защитник Windows"
    },
    "desc": {
-    "en": "Defender Remover turns off Windows Defender completely.",
-    "ru": "Defender Remover полностью отключает Защитник Windows."
+    "en": "Removes Windows Defender. The computer stays without an antivirus.",
+    "ru": "Убирает Защитник Windows. Компьютер останется без антивируса."
    },
    "advanced": true,
    "kind": "exe",
@@ -512,7 +762,8 @@
     {
      "url": "https://dl3.somov.org/Defender.Remover.13.exe",
      "name": "Defender.Remover.13.exe",
-     "size": 1348608
+     "size": 1348608,
+     "sha256": "64ea442286170f73a9083b52ded50a2edf8b0f3708fdcbc8b5855c4183b2ce2f"
     }
    ],
    "page": {
@@ -528,8 +779,8 @@
     "ru": "Miner Search"
    },
    "desc": {
-    "en": "Finds and destroys hidden miners. An auxiliary tool for checking suspicious files, directories and processes; it is NOT an antivirus.",
-    "ru": "Ищет и уничтожает скрытые майнеры. Вспомогательный инструмент для проверки подозрительных файлов, каталогов и процессов; НЕ является антивирусом."
+    "en": "Finds and removes hidden miners. It is a helper, not an antivirus.",
+    "ru": "Ищет и удаляет скрытые майнеры. Это помощник, а не антивирус."
    },
    "advanced": false,
    "kind": "archive",
@@ -537,7 +788,8 @@
     {
      "url": "https://dl3.somov.org/MinerSearch_v1.4.9.6.zip",
      "name": "MinerSearch_v1.4.9.6.zip",
-     "size": 381244
+     "size": 381244,
+     "sha256": "de563e1d744944e2ec99334bef7120e8af22ddc333ced05ecf3480fc0cce2bf1"
     }
    ],
    "page": {
@@ -572,15 +824,17 @@
     "ru": "Вернуть Microsoft Store: метод 1"
    },
    "desc": {
-    "en": "Run wsreset.bat.",
-    "ru": "Запустите wsreset.bat."
+    "en": "Windows downloads the Store itself. Try this one first; the Store appears in a few minutes.",
+    "ru": "Windows сама скачает Магазин. Попробуйте сначала этот способ: Магазин появится через несколько минут."
    },
    "advanced": false,
    "kind": "script",
    "files": [
     {
      "url": "https://dl3.somov.org/wsreset.bat",
-     "name": "wsreset.bat"
+     "name": "wsreset.bat",
+     "size": 36,
+     "sha256": "ad236e642c0faf220c8e068c88ed612b9ef59c1b81e397097e98c3031fc4a398"
     }
    ],
    "page": {
@@ -596,8 +850,8 @@
     "ru": "Вернуть Microsoft Store: метод 2"
    },
    "desc": {
-    "en": "Unpack the archive and launch Add-Store.cmd.",
-    "ru": "Распакуйте архив и запустите Add-Store.cmd."
+    "en": "Installs the Store from an archive. Use it if method 1 did not help.",
+    "ru": "Ставит Магазин из архива. Пригодится, если метод 1 не помог."
    },
    "advanced": false,
    "kind": "archive",
@@ -605,9 +859,11 @@
     {
      "url": "https://dl3.somov.org/LTSC-Add-MicrosoftStore-master.rar",
      "name": "LTSC-Add-MicrosoftStore-master.rar",
-     "size": 70884594
+     "size": 70884594,
+     "sha256": "4eec73ccca35ec9a06f09755f44d1bfba0964b2839c448bb9b427618f65c8cb4"
     }
    ],
+   "start": "Add-Store.cmd",
    "page": {
     "en": "https://somov.org/tweaks/store-method-2",
     "ru": "https://somov.org/ru/tweaks/store-method-2"
@@ -621,8 +877,8 @@
     "ru": "Alt App Installer"
    },
    "desc": {
-    "en": "Installs apps from Microsoft Store without using the Microsoft Store.",
-    "ru": "Устанавливает программы из Microsoft Store без участия самого Microsoft Store."
+    "en": "Installs apps from the Microsoft Store without the Store itself.",
+    "ru": "Ставит приложения из Microsoft Store без самого Магазина."
    },
    "advanced": false,
    "kind": "archive",
@@ -630,7 +886,8 @@
     {
      "url": "https://dl3.somov.org/altappinstaller-v2.7.3.zip",
      "name": "altappinstaller-v2.7.3.zip",
-     "size": 205476980
+     "size": 205476980,
+     "sha256": "11a51259c717712702924da1caca30bee1fed3e696747d1955e9ece2b3753c78"
     }
    ],
    "page": {
@@ -646,8 +903,8 @@
     "ru": "Браузеры"
    },
    "desc": {
-    "en": "The top browsers, gathered in one place.",
-    "ru": "Главные браузеры в одном месте."
+    "en": "Choose one or several.",
+    "ru": "Можно выбрать один или несколько."
    },
    "advanced": false,
    "kind": "exe",
@@ -656,25 +913,66 @@
      "label": "Google Chrome",
      "url": "https://dl3.somov.org/ChromeSetup.exe",
      "name": "ChromeSetup.exe",
-     "size": 13283768
+     "size": 13283768,
+     "sha256": "08eb7f79f2ac2d6d06bfefb70f34df6858eeb445e8d02aea2ef8d9bfa1851cdb",
+     "check": [
+      {
+       "file": [
+        "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe",
+        "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe",
+        "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"
+       ]
+      }
+     ]
     },
     {
      "label": "Yandex Browser",
      "url": "https://dl3.somov.org/Yandex.exe",
      "name": "Yandex.exe",
-     "size": 11194576
+     "size": 11194576,
+     "sha256": "9d210055d28248da27a41d0937763773ea1ebb247717058e5ed19ae94feb1a84",
+     "check": [
+      {
+       "file": [
+        "%LocalAppData%\\Yandex\\YandexBrowser\\Application\\browser.exe",
+        "%ProgramFiles%\\Yandex\\YandexBrowser\\Application\\browser.exe",
+        "%ProgramFiles(x86)%\\Yandex\\YandexBrowser\\Application\\browser.exe"
+       ]
+      }
+     ]
     },
     {
      "label": "Opera",
      "url": "https://dl3.somov.org/OperaSetup.exe",
      "name": "OperaSetup.exe",
-     "size": 3522048
+     "size": 3522048,
+     "sha256": "1b709a090152268b5f2fe7164de385e35b63e91024e0ae8b81b130f0f0601a3b",
+     "check": [
+      {
+       "file": [
+        "%LocalAppData%\\Programs\\Opera\\opera.exe",
+        "%LocalAppData%\\Programs\\Opera\\launcher.exe",
+        "%ProgramFiles%\\Opera\\opera.exe",
+        "%ProgramFiles%\\Opera\\launcher.exe"
+       ]
+      }
+     ]
     },
     {
      "label": "Mozilla Firefox",
      "url": "https://dl3.somov.org/Firefox%20Installer.exe",
      "name": "Firefox Installer.exe",
-     "size": 508424
+     "size": 508424,
+     "sha256": "394cbf383baf6cce4e4aed2231d541cb31f0665521d63053fc68db7a5b5abb8b",
+     "check": [
+      {
+       "file": [
+        "%ProgramFiles%\\Mozilla Firefox\\firefox.exe",
+        "%ProgramFiles(x86)%\\Mozilla Firefox\\firefox.exe",
+        "%LocalAppData%\\Mozilla Firefox\\firefox.exe"
+       ]
+      }
+     ]
     }
    ],
    "page": {
@@ -699,7 +997,15 @@
     {
      "url": "https://dl3.somov.org/qbittorrent_5.3.1_x64_setup.exe",
      "name": "qbittorrent_5.3.1_x64_setup.exe",
-     "size": 50567475
+     "size": 50567475,
+     "sha256": "836d0f415fdf195cb861a3bc88ac603d2bf4480f78a334d512ad0e458e7c8db5",
+     "check": [
+      {
+       "file": [
+        "%ProgramFiles%\\qBittorrent\\qbittorrent.exe"
+       ]
+      }
+     ]
     }
    ],
    "page": {
@@ -724,7 +1030,15 @@
     {
      "url": "https://dl3.somov.org/WinRAR.v7.23.exe",
      "name": "WinRAR.v7.23.exe",
-     "size": 4146976
+     "size": 4146976,
+     "sha256": "6befe6d73ae321d39440d4738a9497b73e0f01f5453557700eb7e742de12aa1e",
+     "check": [
+      {
+       "file": [
+        "%ProgramFiles%\\WinRAR\\WinRAR.exe"
+       ]
+      }
+     ]
     }
    ],
    "page": {
@@ -749,7 +1063,16 @@
     {
      "url": "https://dl3.somov.org/Adobe.Acrobat.Reader.v2026.003.22075x64.zip",
      "name": "Adobe.Acrobat.Reader.v2026.003.22075x64.zip",
-     "size": 582516375
+     "size": 582516375,
+     "sha256": "63c82e3f13b725f443120743d31cdf7d66666096ddf9d30b66588cc7a4c46298",
+     "check": [
+      {
+       "file": [
+        "%ProgramFiles%\\Adobe\\Acrobat DC\\Acrobat\\Acrobat.exe",
+        "%ProgramFiles(x86)%\\Adobe\\Acrobat Reader DC\\Reader\\AcroRd32.exe"
+       ]
+      }
+     ]
     }
    ],
    "run": "INSTALLx64.cmd",
@@ -775,7 +1098,8 @@
     {
      "url": "https://dl3.somov.org/MSEdgeRedirect.exe",
      "name": "MSEdgeRedirect.exe",
-     "size": 1136640
+     "size": 1136640,
+     "sha256": "f3c4f9de4553e9f88b71ce189d3d1234fa560d247443d4c2d417e3b6461cd36a"
     }
    ],
    "page": {
@@ -791,8 +1115,8 @@
     "ru": "Windows Super God Mode"
    },
    "desc": {
-    "en": "A script that creates a folder with shortcuts to all Windows system settings, including hidden and advanced ones.",
-    "ru": "Скрипт, который создаёт папку с ярлыками ко всем системным настройкам Windows, включая скрытые и продвинутые."
+    "en": "Creates a folder with shortcuts to all Windows settings, including hidden ones.",
+    "ru": "Создаёт папку с ярлыками ко всем настройкам Windows, включая скрытые."
    },
    "advanced": false,
    "kind": "archive",
@@ -800,7 +1124,8 @@
     {
      "url": "https://dl3.somov.org/Windows%20Super%20God%20Mode%201.2.4.zip",
      "name": "Windows Super God Mode 1.2.4.zip",
-     "size": 59874
+     "size": 59874,
+     "sha256": "4114f6170bd2df6243edd72590a17f6c10f9968e834a22b6002ddde78f7aa320"
     }
    ],
    "page": {
@@ -825,7 +1150,8 @@
     {
      "url": "https://dl3.somov.org/Visual-C-Runtimes-All-in-One-Jun-2026.zip",
      "name": "Visual-C-Runtimes-All-in-One-Jun-2026.zip",
-     "size": 86442086
+     "size": 86442086,
+     "sha256": "2339520e8e6ccb2dffd137f5d692f018209d28dcad500cd6d3fcd7d7bcccbc6a"
     }
    ],
    "run": "install_all.bat",
@@ -842,8 +1168,8 @@
     "ru": "DirectX Web Setup"
    },
    "desc": {
-    "en": "A Microsoft tool that installs the latest DirectX components needed for games and multimedia apps.",
-    "ru": "Инструмент от Microsoft, который устанавливает последние компоненты DirectX для игр и мультимедиа."
+    "en": "Microsoft’s DirectX components for games. Older games need them.",
+    "ru": "Компоненты DirectX от Microsoft для игр. Особенно нужны старым играм."
    },
    "advanced": false,
    "kind": "exe",
@@ -851,7 +1177,8 @@
     {
      "url": "https://dl3.somov.org/dxwebsetup.exe",
      "name": "dxwebsetup.exe",
-     "size": 295320
+     "size": 295320,
+     "sha256": "2cf71d098c608c56e07f4655855a886c3102553f648df88458df616b26fd612f"
     }
    ],
    "page": {
@@ -867,8 +1194,8 @@
     "ru": "Snappy Driver Installer"
    },
    "desc": {
-    "en": "The best driver installer in my experience. Works offline and online, has a complete driver database, lets you choose versions and doesn’t need to be installed.",
-    "ru": "Лучший установщик драйверов, опираясь на мой опыт. Работает офлайн и онлайн, содержит полную базу драйверов, позволяет выбирать версии и не требует установки."
+    "en": "The best driver installer in my experience. Finds missing drivers and lets you choose versions.",
+    "ru": "Лучший установщик драйверов по моему опыту. Находит недостающие драйверы и даёт выбрать версию."
    },
    "advanced": false,
    "kind": "archive",
@@ -876,7 +1203,8 @@
     {
      "url": "https://dl3.somov.org/SDI_R2601.zip",
      "name": "SDI_R2601.zip",
-     "size": 8137747
+     "size": 8137747,
+     "sha256": "867bef5260e643001e9d1d11ef9d70175736aa3522b9cbf534e196a13cd1f995"
     }
    ],
    "page": {
@@ -890,6 +1218,10 @@
    "title": {
     "en": "Back up and restore drivers",
     "ru": "Резервная копия и восстановление драйверов"
+   },
+   "desc": {
+    "en": "You will be asked for a folder. Make a copy before reinstalling Windows, and restore it after.",
+    "ru": "Toolbox спросит папку. Сделайте копию до переустановки Windows, а после неё восстановите."
    },
    "advanced": false,
    "kind": "commands",
@@ -923,15 +1255,17 @@
     "ru": "Очистка временных файлов"
    },
    "desc": {
-    "en": "A very simple tool to clean all temporary files. Without administrator rights it won’t do anything.",
-    "ru": "Очень простой инструмент для очистки всех временных файлов. Без прав администратора ничего не произойдёт."
+    "en": "Deletes temporary files of Windows and programs and the list of recent files.",
+    "ru": "Удаляет временные файлы Windows и программ, а также список недавних файлов."
    },
    "advanced": false,
    "kind": "script",
    "files": [
     {
      "url": "https://dl3.somov.org/Clear(Run%20As%20Admin).bat",
-     "name": "Clear(Run As Admin).bat"
+     "name": "Clear(Run As Admin).bat",
+     "size": 186,
+     "sha256": "154a6494693ff779b35afd10781aeeecf90c10d37698c8f0445c8043696431cf"
     }
    ],
    "page": {
@@ -945,6 +1279,10 @@
    "title": {
     "en": "Optimize drives with PowerShell",
     "ru": "Оптимизация дисков через PowerShell"
+   },
+   "desc": {
+    "en": "Optimizes drive C: TRIM for an SSD, defragmentation for an HDD. The type is found by itself.",
+    "ru": "Оптимизирует диск C: для SSD это TRIM, для HDD дефрагментация. Тип диска определяется сам."
    },
    "advanced": false,
    "kind": "commands",
@@ -985,8 +1323,8 @@
     "ru": "Программы для дефрагментации"
    },
    "desc": {
-    "en": "Defragment only an HDD.",
-    "ru": "Дефрагментируйте только HDD."
+    "en": "Programs for hard disks (HDD). An SSD does not need them.",
+    "ru": "Программы для жёстких дисков (HDD). Для SSD они не нужны."
    },
    "advanced": false,
    "kind": "link",
@@ -1002,6 +1340,10 @@
    "title": {
     "en": "Keyboard shortcuts everyone should know",
     "ru": "Горячие клавиши, о которых должен знать каждый"
+   },
+   "desc": {
+    "en": "A list of useful key combinations.",
+    "ru": "Список полезных сочетаний клавиш."
    },
    "advanced": false,
    "kind": "info",

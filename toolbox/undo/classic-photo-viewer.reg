@@ -1,0 +1,15 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations]
+".bmp"=-
+".dib"=-
+".gif"=-
+".jfif"=-
+".jpe"=-
+".jpeg"=-
+".jpg"=-
+".jxr"=-
+".png"=-
+
+; the print command belongs to Windows itself and stays
+[-HKEY_CLASSES_ROOT\Applications\photoviewer.dll\shell\open]

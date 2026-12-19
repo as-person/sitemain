@@ -3,3 +3,6 @@ toolbox/*.ps1 -text
 toolbox/*.cmd -text
 toolbox/*.zip binary
 toolbox/win10/*.reg -text
+toolbox/undo/*.reg -text
+toolbox/scripts/*.cmd -text
+toolbox/*.ico binary

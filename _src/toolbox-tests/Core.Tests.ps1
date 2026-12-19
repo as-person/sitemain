@@ -59,6 +59,10 @@ Describe 'Select-ToolboxItems' {
   It 'advanced items are not in the categories' {
     (@($m10.Categories.Values | ForEach-Object { $_ }) | Where-Object id -eq 'remove-edge') | Should BeNullOrEmpty
   }
+  It 'recommended items stand only in their own tab' {
+    (@($m10.Categories.Values | ForEach-Object { $_ }).id | Where-Object { $_ -in 'vcpp-runtimes', 'directx' }) | Should BeNullOrEmpty
+    @($m10.Categories['drivers']).Count | Should BeGreaterThan 0
+  }
   It 'recommends VC++ and DirectX' { (@($m10.Recommended).id) -join ',' | Should Be 'vcpp-runtimes,directx' }
   It 'keeps the site category order' { @($m10.Categories.Keys)[0] | Should Be 'tweaks' }
   $m11 = Select-ToolboxItems -Feed $feed -Os '11'

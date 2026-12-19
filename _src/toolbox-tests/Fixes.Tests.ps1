@@ -25,7 +25,7 @@ Describe 'installer exit codes' {
   }
   It 'a failing install_all.bat is reported as failed' {
     Mock Save-ToolboxFile { $Dest }
-    Mock Expand-Archive { }
+    Mock Expand-ToolboxArchive { }
     Mock Start-Process { [pscustomobject]@{ ExitCode = 5 } }
     $vc = & $item 'vcpp-runtimes'
     (Invoke-ToolboxItem -Item $vc -File $vc.files[0] -Log { }).Ok | Should Be $false
@@ -88,19 +88,22 @@ Describe 'the apply job in a real runspace (as Start-ToolboxApply runs it)' {
   }
 }
 
+# Starts it as the toolbox does and waits for the end
+function Get-CmdExitCode([string]$Path, [string]$Folder) { $p = Start-ToolboxCmd $Path $Folder -NoPause; [void](Wait-ToolboxProcess $p); $p.ExitCode }
+
 Describe 'script windows (1.0.2)' {
   $dir = Join-Path $env:TEMP 'somov pause test'
   New-Item -ItemType Directory -Force $dir | Out-Null
   It 'a script that ends with "Press any key" finishes by itself, also with spaces and brackets in its name' {
     $f = Join-Path $dir 'Clear(Run As Admin).bat'
     Set-Content $f "@echo off`r`necho ran> `"%~dp0ran.txt`"`r`npause" -Encoding ASCII
-    (Start-ToolboxCmd $f $dir -NoPause).ExitCode | Should Be 0
+    Get-CmdExitCode $f $dir | Should Be 0
     Test-Path (Join-Path $dir 'ran.txt') | Should Be $true
   }
   It 'the exit code of a failed script still comes through' {
     $f = Join-Path $dir 'bad.cmd'
     Set-Content $f "@echo off`r`npause`r`nexit /b 7" -Encoding ASCII
-    (Start-ToolboxCmd $f $dir -NoPause).ExitCode | Should Be 7
+    Get-CmdExitCode $f $dir | Should Be 7
   }
   It 'a window closed with the cross is explained in words' {
     $r = Get-ExitResult ([pscustomobject]@{ ExitCode = -1073741510 })
@@ -129,12 +132,12 @@ Describe 'the script that cleans %TEMP% (1.0.3)' {
   $code = "@echo off`r`ndel /s /f /q `"$temp\*.*`" >nul`r`npause"
   It 'kept in the folder it cleans, it deletes itself and fails: the bug' {
     Set-Content (Join-Path $temp 'clean.bat') $code -Encoding ASCII
-    (Start-ToolboxCmd (Join-Path $temp 'clean.bat') $temp -NoPause).ExitCode | Should Be 1
+    Get-CmdExitCode (Join-Path $temp 'clean.bat') $temp | Should Be 1
   }
   It 'kept elsewhere, it cleans and succeeds' {
     Set-Content (Join-Path $temp 'junk.txt') 'x' -Encoding ASCII
     Set-Content (Join-Path $work 'clean.bat') $code -Encoding ASCII
-    (Start-ToolboxCmd (Join-Path $work 'clean.bat') $work -NoPause).ExitCode | Should Be 0
+    Get-CmdExitCode (Join-Path $work 'clean.bat') $work | Should Be 0
     Test-Path (Join-Path $temp 'junk.txt') | Should Be $false
   }
   It 'the toolbox does not keep its downloads in %TEMP%' {

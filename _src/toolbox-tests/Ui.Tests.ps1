@@ -22,10 +22,11 @@ Describe 'Start-Toolbox elevation' {
 Describe 'New-ToolboxWindow' {
   $w = New-ToolboxWindow -Model (& $model $false) -Lang 'ru'
   It 'is the somov Toolbox window' { $w.Title | Should Match 'somov Toolbox' }
-  It 'lists the 6 site categories and Advanced last' {
+  It 'lists Recommended, the 6 site categories and Advanced' {
     $list = $w.FindName('CategoryList')
-    $list.Items.Count | Should Be 7
-    $list.Items[6].Tag | Should Be 'advanced'
+    $list.Items.Count | Should Be 8
+    $list.Items[0].Tag | Should Be 'recommended'
+    $list.Items[7].Tag | Should Be 'advanced'
   }
   It 'opens on the first category, not on Advanced' { $w.FindName('CategoryList').SelectedIndex | Should Be 0 }
   It 'links to the Telegram channel' { $w.FindName('TelegramButton').Tag | Should Match 't.me/windows_by_somov' }
@@ -52,11 +53,13 @@ Describe 'Offline' {
     $w.FindName('RetryButton') | Should Not BeNullOrEmpty
   }
   It 'Check again with the internet back hides the banner and enables Apply' {
-    Mock Get-ToolboxFeed { @{ Feed = $feed; Offline = $false } }
+    Mock Get-ToolboxStartData { @{ Feed = $feed; Offline = $false } }
+    @(Get-ToolboxChecks $w | Where-Object { $_.Tag.Item.id -eq 'winrar' })[0].IsChecked = $true
     $btn = $w.FindName('RetryButton')
     $btn.RaiseEvent((New-Object System.Windows.RoutedEventArgs ([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
     $w.FindName('OfflineBanner').Visibility | Should Be 'Collapsed'
     $w.FindName('ApplyButton').IsEnabled | Should Be $true
+    @(Get-TickedChecks).Tag.Item.id | Should Be 'winrar'   # the new list keeps what was ticked
   }
 }
 
@@ -98,14 +101,12 @@ Describe 'What is ticked (1.0.2)' {
     $w.FindName('ProgressText').Text | Should Match 'Num Lock.*WinRAR'
     $w.FindName('ClearButton').Visibility | Should Be 'Visible'
   }
-  It 'an item that stands in two tabs is one tick' {
+  It 'every item stands in one tab only (1.1.0)' {
+    @(Get-ToolboxChecks $w | Group-Object { "$($_.Tag.Item.id)|$($_.Tag.Title)" } | Where-Object Count -gt 1).Count | Should Be 0
     & $clear
-    @(& $box 'directx').Count | Should Be 2
     @(& $box 'directx')[0].IsChecked = $true
-    @(& $box 'directx')[1].IsChecked | Should Be $true
-    @(Get-TickedChecks).Count | Should Be 1
-    @(& $box 'directx')[1].IsChecked = $false
-    @(& $box 'directx')[0].IsChecked | Should Be $false
+    $TabCounts['recommended'].Text | Should Be '1'
+    $TabCounts['drivers'].Text | Should Be ''
   }
   It 'two browsers are two ticks' {
     & $clear

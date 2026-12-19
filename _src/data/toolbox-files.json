@@ -1,0 +1,220 @@
+{
+  "https://somov.org/toolbox/undo/explorer-tabs.reg": {
+    "size": 210,
+    "sha256": "932d083f37425df02494bced4e74b6cdbae5a9aac4a0a7f13e04d4304ce20dfb"
+  },
+  "https://somov.org/toolbox/undo/old-context-menu.reg": {
+    "size": 124,
+    "sha256": "481e51d295ecdb09965dc0b66b5cd5690c231b327d5b6b552c77d9160fa4b049"
+  },
+  "https://somov.org/toolbox/win10/Win10_CleanTaskbar.reg": {
+    "size": 644,
+    "sha256": "51702d81e3c7f6aa186d6faddb9c00e81cd299e3e828e183f8845d3857ae1f24"
+  },
+  "https://somov.org/toolbox/undo/win10-clean-taskbar.reg": {
+    "size": 566,
+    "sha256": "79fa611c1bd0b116a1df8bc5eec9499485ca2fc1ff1d14bb4689aa831d0ee4f7"
+  },
+  "https://somov.org/toolbox/win10/Win10_DarkTheme.reg": {
+    "size": 197,
+    "sha256": "dcc67f2c6f7928933da65ee5908783a321da2d10124f1a20b9e4089794371bb9"
+  },
+  "https://somov.org/toolbox/undo/win10-dark-theme.reg": {
+    "size": 197,
+    "sha256": "48bca25461a92f680a4564fece74799b3975992e7a5e2790e0a179d5d463baad"
+  },
+  "https://somov.org/toolbox/win10/Win10_ThisPC.reg": {
+    "size": 310,
+    "sha256": "5d68f54f57c8771aaf24d17494089d36aaf75f2d7345237209420d9919df197d"
+  },
+  "https://somov.org/toolbox/undo/win10-this-pc.reg": {
+    "size": 284,
+    "sha256": "39c1726e2769611222ed036266c1efabed3357fc9797dd3006c66c99a6a70341"
+  },
+  "https://somov.org/toolbox/win10/Win10_Remove3DObjects.reg": {
+    "size": 322,
+    "sha256": "48f850f27358fd172334bcd21fb9554bcb4078fdeb5e9366349e2e2f35b86ed1"
+  },
+  "https://somov.org/toolbox/undo/win10-3d-objects.reg": {
+    "size": 320,
+    "sha256": "5473ed93c62707e85e91d93b4fc2403ff82ace10a4cfb2b30024e7e743d94180"
+  },
+  "https://somov.org/toolbox/win10/Win10_ClockSeconds.reg": {
+    "size": 164,
+    "sha256": "a908ea674d49a34921c6dbd23d73e354fd8571032b74827780d595661897479e"
+  },
+  "https://somov.org/toolbox/undo/win10-clock-seconds.reg": {
+    "size": 151,
+    "sha256": "f21560442980bd217b33a941e630de20cea739f74da8a0aaad190fb83102aa2a"
+  },
+  "https://somov.org/toolbox/undo/classic-photo-viewer.reg": {
+    "size": 345,
+    "sha256": "90b0cf343d93b4bf4d0451552291085208cf5e556788d81ebf7a214451f0d549"
+  },
+  "https://somov.org/toolbox/undo/num-lock.reg": {
+    "size": 128,
+    "sha256": "1cc8aefa9a57119b46657147cba956358999b6b577e6696dfa57c942fcccc251"
+  },
+  "https://somov.org/toolbox/scripts/Russification.cmd": {
+    "size": 497,
+    "sha256": "388c2b87d1d384761cfa481bf64f85ddd6e4b54565e3267d172c2423053fea4a"
+  },
+  "https://somov.org/toolbox/undo/pause-updates.reg": {
+    "size": 139,
+    "sha256": "8c23385539f3767ed1c1abbe7e9ef4039b077f4efebe47337391e2e7ddde4387"
+  },
+  "https://somov.org/toolbox/undo/disable-security-warning.reg": {
+    "size": 951,
+    "sha256": "8e636f67f8317b568766e5decad56b1fd8479ae61038fa63af2d934af477ff97"
+  },
+  "enable_dragdrop.reg": {
+    "size": 148,
+    "sha256": "30030cbed7d2a19af5ab94734169386bebb654c27e78bb71aa2a2ff0d74e39e0",
+    "stamp": "148-\"69cdae53-94\""
+  },
+  "DisableExplorersTabs.reg": {
+    "size": 2523,
+    "sha256": "f6d608d70814460084b78deeb4a265715007a95bfd6baaeeb4ac875b21588d07",
+    "stamp": "2523-\"69cdae53-9db\""
+  },
+  "OldContextMenu.reg": {
+    "size": 233,
+    "sha256": "ebf46cca296f48f50d6c566226ce75bd0bb0546c8808bcd8f0cbbd6136e1692a",
+    "stamp": "233-\"69cdae55-e9\""
+  },
+  "notepad.reg": {
+    "size": 503,
+    "sha256": "20c228954d7396c4c6ff4e81ecf892000290af3baf2ff467317e5a22e20129de",
+    "stamp": "503-\"69cdad47-1f7\""
+  },
+  "WinMediaPlayer.cmd": {
+    "size": 915,
+    "sha256": "0a5644107359f0a514e7e7488b2495c74fe28dddf51bd0034fd52a4ce784f21e",
+    "stamp": "915-\"6b26b9f2-393\""
+  },
+  "WinPhotoViewer.reg": {
+    "size": 2570,
+    "sha256": "4fadddc00b391df56128726028a827db41ef36a9d635236118280254dfefd095",
+    "stamp": "2570-\"69cdaa2b-a0a\""
+  },
+  "NumLockOnDefault.reg": {
+    "size": 119,
+    "sha256": "91d3e4dfc448f191ce17b5227ee0788ab9b8d5e8b34817e06974d0e38150d9eb",
+    "stamp": "119-\"69cdaf35-77\""
+  },
+  "Remove-Edge.exe": {
+    "size": 9620168,
+    "sha256": "95bdaffa989f146eb0956851b4fbe70540ef6d279bdc9b809950691422ee53d2",
+    "stamp": "9620168-\"6af0ffcf-92cac8\""
+  },
+  "Turn%20Off%20Telemetry%20in%20Windows%2010.cmd": {
+    "size": 8069,
+    "sha256": "4973b0af3ad5866c60499621f17c148510ba822e97dfde744019542141794162",
+    "stamp": "8069-\"69cdaf35-1f85\""
+  },
+  "DoNotSpy11-1.3.0.0-Setup.exe": {
+    "size": 2497846,
+    "sha256": "3896f1f86ecc6c5886e7bb0d135ab51832335292d491eb860a2d15a414e600cb",
+    "stamp": "2497846-\"69cdae55-261d36\""
+  },
+  "PauseUpdate100Years.reg": {
+    "size": 152,
+    "sha256": "8af5362fcf36a11798e42afd9aa68031828005ca3738a06270ace9bd78bd9267",
+    "stamp": "152-\"69cdae5a-98\""
+  },
+  "Disable_security_warning.bat": {
+    "size": 1835,
+    "sha256": "731e2f7d0a22ef98668b4272aac0f756dc1bb36d436bb5aad8a7fa97ef5a8efa",
+    "stamp": "1835-\"69cdaa32-72b\""
+  },
+  "Defender.Remover.13.exe": {
+    "size": 1348608,
+    "sha256": "64ea442286170f73a9083b52ded50a2edf8b0f3708fdcbc8b5855c4183b2ce2f",
+    "stamp": "1348608-\"6af0f9c8-149400\""
+  },
+  "MinerSearch_v1.4.9.6.zip": {
+    "size": 381244,
+    "sha256": "de563e1d744944e2ec99334bef7120e8af22ddc333ced05ecf3480fc0cce2bf1",
+    "stamp": "381244-\"6af0f94d-5d13c\""
+  },
+  "wsreset.bat": {
+    "size": 36,
+    "sha256": "ad236e642c0faf220c8e068c88ed612b9ef59c1b81e397097e98c3031fc4a398",
+    "stamp": "36-\"69cdad43-24\""
+  },
+  "LTSC-Add-MicrosoftStore-master.rar": {
+    "size": 70884594,
+    "sha256": "4eec73ccca35ec9a06f09755f44d1bfba0964b2839c448bb9b427618f65c8cb4",
+    "stamp": "70884594-\"69cdae5a-4399cf2\""
+  },
+  "altappinstaller-v2.7.3.zip": {
+    "size": 205476980,
+    "sha256": "11a51259c717712702924da1caca30bee1fed3e696747d1955e9ece2b3753c78",
+    "stamp": "205476980-\"6af0f9b3-c3f5474\""
+  },
+  "ChromeSetup.exe": {
+    "size": 13283768,
+    "sha256": "08eb7f79f2ac2d6d06bfefb70f34df6858eeb445e8d02aea2ef8d9bfa1851cdb",
+    "stamp": "13283768-\"6af18461-cab1b8\""
+  },
+  "Yandex.exe": {
+    "size": 11194576,
+    "sha256": "9d210055d28248da27a41d0937763773ea1ebb247717058e5ed19ae94feb1a84",
+    "stamp": "11194576-\"6af1847c-aad0d0\""
+  },
+  "OperaSetup.exe": {
+    "size": 3522048,
+    "sha256": "1b709a090152268b5f2fe7164de385e35b63e91024e0ae8b81b130f0f0601a3b",
+    "stamp": "3522048-\"6af18495-35be00\""
+  },
+  "Firefox%20Installer.exe": {
+    "size": 508424,
+    "sha256": "394cbf383baf6cce4e4aed2231d541cb31f0665521d63053fc68db7a5b5abb8b",
+    "stamp": "508424-\"6af18495-7c208\""
+  },
+  "qbittorrent_5.3.1_x64_setup.exe": {
+    "size": 50567475,
+    "sha256": "836d0f415fdf195cb861a3bc88ac603d2bf4480f78a334d512ad0e458e7c8db5",
+    "stamp": "50567475-\"6b05cdfd-3039933\""
+  },
+  "WinRAR.v7.23.exe": {
+    "size": 4146976,
+    "sha256": "6befe6d73ae321d39440d4738a9497b73e0f01f5453557700eb7e742de12aa1e",
+    "stamp": "4146976-\"6a43ad20-3f4720\""
+  },
+  "Adobe.Acrobat.Reader.v2026.003.22075x64.zip": {
+    "size": 582516375,
+    "sha256": "63c82e3f13b725f443120743d31cdf7d66666096ddf9d30b66588cc7a4c46298",
+    "stamp": "582516375-\"6af0f991-22b87e97\""
+  },
+  "MSEdgeRedirect.exe": {
+    "size": 1136640,
+    "sha256": "f3c4f9de4553e9f88b71ce189d3d1234fa560d247443d4c2d417e3b6461cd36a",
+    "stamp": "1136640-\"69cdae53-115800\""
+  },
+  "Windows%20Super%20God%20Mode%201.2.4.zip": {
+    "size": 59874,
+    "sha256": "4114f6170bd2df6243edd72590a17f6c10f9968e834a22b6002ddde78f7aa320",
+    "stamp": "59874-\"6af0fa20-e9e2\""
+  },
+  "Visual-C-Runtimes-All-in-One-Jun-2026.zip": {
+    "size": 86442086,
+    "sha256": "2339520e8e6ccb2dffd137f5d692f018209d28dcad500cd6d3fcd7d7bcccbc6a",
+    "stamp": "86442086-\"6af0ff4d-5270066\""
+  },
+  "dxwebsetup.exe": {
+    "size": 295320,
+    "sha256": "2cf71d098c608c56e07f4655855a886c3102553f648df88458df616b26fd612f",
+    "stamp": "295320-\"69cdae5a-48198\""
+  },
+  "SDI_R2601.zip": {
+    "size": 8137747,
+    "sha256": "867bef5260e643001e9d1d11ef9d70175736aa3522b9cbf534e196a13cd1f995",
+    "stamp": "8137747-\"6a281822-7c2c13\""
+  },
+  "Clear(Run%20As%20Admin).bat": {
+    "size": 186,
+    "sha256": "154a6494693ff779b35afd10781aeeecf90c10d37698c8f0445c8043696431cf",
+    "stamp": "186-\"69cdaa2b-ba\""
+  }
+}

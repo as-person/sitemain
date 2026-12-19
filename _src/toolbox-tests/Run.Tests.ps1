@@ -36,7 +36,7 @@ Describe 'Invoke-ToolboxBatch' {
 Describe 'Invoke-ToolboxItem' {
   It 'an archive with a run file runs it after extracting (VC++)' {
     Mock Save-ToolboxFile { $Dest }
-    Mock Expand-Archive { }
+    Mock Expand-ToolboxArchive { }
     Mock Start-Process { [pscustomobject]@{ ExitCode = 0 } }
     $vc = & $item 'vcpp-runtimes'
     $r = Invoke-ToolboxItem -Item $vc -File $vc.files[0] -Log { }
