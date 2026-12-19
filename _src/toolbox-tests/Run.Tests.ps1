@@ -9,10 +9,10 @@ Describe 'Save-ToolboxFile' {
   It 'refuses hosts other than somov.org and dl3.somov.org' {
     { Save-ToolboxFile -Url 'https://evil.example/x.exe' -Dest (Join-Path $env:TEMP 'x.exe') } | Should Throw
   }
-  It 'downloads from dl3 with the toolbox User-Agent' {
-    Mock Invoke-WebRequest { }
-    Save-ToolboxFile -Url 'https://dl3.somov.org/notepad.reg' -Dest (Join-Path $env:TEMP 'notepad.reg') | Out-Null
-    Assert-MockCalled Invoke-WebRequest -Times 1 -ParameterFilter { $UserAgent -like 'somov-toolbox/*' -and $Uri -eq 'https://dl3.somov.org/notepad.reg' }
+  It 'downloads from dl3' {
+    Mock Receive-ToolboxFile { }
+    Save-ToolboxFile -Url 'https://dl3.somov.org/notepad.reg' -Dest (Join-Path $env:TEMP 'notepad.reg') | Should Be (Join-Path $env:TEMP 'notepad.reg')
+    Assert-MockCalled Receive-ToolboxFile -Times 1 -ParameterFilter { $Url -eq 'https://dl3.somov.org/notepad.reg' }
   }
 }
 

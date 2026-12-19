@@ -87,3 +87,11 @@ test('the zip holds the script, the launcher and the offline list', () => {
   const list = execFileSync('C:/Windows/System32/tar.exe', ['-tf', zip.pathname.replace(/^\/([A-Z]:)/, '$1')], { encoding: 'utf8' });
   for (const f of ['somov-toolbox.ps1', 'Start somov Toolbox.cmd', 'items.json']) assert.ok(list.includes(f), f);
 });
+
+test('programs carry their size, small registry files do not', () => {
+  const live = JSON.parse(readFileSync(new URL('../toolbox/items.json', import.meta.url), 'utf8'));
+  const size = id => live.items.find(i => i.id === id).files[0].size;
+  assert.ok(size('acrobat-reader') > 100e6);
+  assert.ok(size('winrar') > 1e6);
+  assert.equal(size('num-lock'), undefined);
+});

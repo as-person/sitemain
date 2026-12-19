@@ -2,7 +2,7 @@
 # Open source: https://somov.org/toolbox/  ·  Windows PowerShell 5.1, WPF.
 # Saved as UTF-8 with BOM: PowerShell 5.1 reads files without a BOM as ANSI and would garble Russian text.
 
-$ToolboxVersion = '1.0.3'
+$ToolboxVersion = '1.0.4'
 $FeedUrl = 'https://somov.org/toolbox/items.json'
 $InstallDir = Join-Path $env:ProgramData 'somov\Toolbox'
 
@@ -89,6 +89,26 @@ $Strings = @{
     NothingTicked  = 'Отметьте хотя бы один пункт'
     Selected       = 'Выбрано: {0}'
     ClearAll       = 'Снять всё'
+    Cancel         = 'Отмена'
+    Cancelling     = 'Останавливаю…'
+    CancelAfter    = 'Остановлюсь, когда закончится текущая установка'
+    SummaryCancel  = 'Отменено: {0}.'
+    StWaiting      = 'в очереди'
+    StStart        = 'начинаю'
+    StDownload     = 'скачивается'
+    StRetry        = 'связь прервалась, пробую ещё раз'
+    StUnpack       = 'распаковывается'
+    StInstall      = 'устанавливается. Если открылось окно установщика, ответьте в нём'
+    StRun          = 'выполняется'
+    Downloading    = 'Скачивается: {0} ({1} из {2})'
+    Installing     = 'Устанавливается: {0} ({1} из {2})'
+    Working        = 'Выполняется: {0} ({1} из {2})'
+    Unpacking      = 'Распаковывается: {0} ({1} из {2})'
+    Of             = '{0} из {1} МБ'
+    MB             = '{0} МБ'
+    Speed          = '{0} МБ/с'
+    LeftSec        = 'осталось {0} с'
+    LeftMin        = 'осталось {0} мин'
     Recommended    = 'Рекомендуем установить'
     Advanced       = 'Для опытных'
     AdvancedNote   = 'Эти пункты меняют систему глубоко. Применяйте, только если понимаете, зачем.'
@@ -117,6 +137,26 @@ $Strings = @{
     NothingTicked  = 'Tick at least one item'
     Selected       = 'Selected: {0}'
     ClearAll       = 'Clear all'
+    Cancel         = 'Cancel'
+    Cancelling     = 'Stopping…'
+    CancelAfter    = 'Will stop when the current installation ends'
+    SummaryCancel  = 'Cancelled: {0}.'
+    StWaiting      = 'waiting'
+    StStart        = 'starting'
+    StDownload     = 'downloading'
+    StRetry        = 'connection lost, trying again'
+    StUnpack       = 'unpacking'
+    StInstall      = 'installing. If an installer window is open, answer in it'
+    StRun          = 'running'
+    Downloading    = 'Downloading: {0} ({1} of {2})'
+    Installing     = 'Installing: {0} ({1} of {2})'
+    Working        = 'Running: {0} ({1} of {2})'
+    Unpacking      = 'Unpacking: {0} ({1} of {2})'
+    Of             = '{0} of {1} MB'
+    MB             = '{0} MB'
+    Speed          = '{0} MB/s'
+    LeftSec        = '{0} s left'
+    LeftMin        = '{0} min left'
     Recommended    = 'Recommended to install'
     Advanced       = 'Advanced'
     AdvancedNote   = 'These items change the system deeply. Use them only if you know why.'
@@ -136,16 +176,16 @@ function T([string]$Key) { $Strings[$script:Lang][$Key] }
 # and any time by a click on the version number.
 $News = @{
   ru = @(
-    'Очистка временных файлов больше не заканчивается ложной ошибкой.'
-    'Окна скриптов закрываются сами, нажимать клавишу больше не нужно.'
-    'Порядок с выбором: видно, сколько отмечено в каждой вкладке, готовые пункты снимаются сами, есть кнопка «Снять всё».'
-    'Для Windows 10 есть свои твики: чистая панель задач, тёмная тема, «Этот компьютер» на рабочем столе и другие.'
+    'Видно, как скачиваются программы: полоса, скорость и сколько осталось.'
+    'У каждого выбранного пункта своё состояние: в очереди, скачивается, устанавливается, готово.'
+    'Загрузку можно отменить, а после обрыва связи она продолжается с того же места.'
+    'Рядом с программами указан размер.'
   )
   en = @(
-    'Cleaning temporary files no longer ends with a false error.'
-    'Script windows close by themselves, no key press needed.'
-    'Clear selection: every tab shows how many items are ticked, finished ones are unticked, and there is a Clear all button.'
-    'Windows 10 has its own tweaks: clean taskbar, dark theme, This PC on the desktop and more.'
+    'Downloads are visible now: a progress bar, the speed and the time left.'
+    'Every selected item shows its state: waiting, downloading, installing, done.'
+    'A download can be cancelled, and after a lost connection it goes on from the same place.'
+    'Programs show their size.'
   )
 }
 
@@ -155,11 +195,93 @@ $News = @{
 $WorkDir = Join-Path $InstallDir 'work'
 $ArchiveDir = Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads\somov'
 
+# What the running item is doing now. The background job sets $script:Report; without it nothing is reported.
+$script:Report = $null
+$script:Cancel = $null   # @{ Requested = $true } asks the job to stop
+function Write-ToolboxStage([string]$Stage, [long]$Got = 0, [long]$Total = 0) {
+  if ($script:Report) { & $script:Report $Stage $Got $Total }
+}
+function Test-ToolboxCancel { [bool]($script:Cancel -and $script:Cancel.Requested) }
+
+# Waits for a .NET task in short steps, so Cancel works at once even when the server is silent
+function Wait-ToolboxTask($Task, [int]$Seconds) {
+  if (Test-ToolboxCancel) { throw (New-Object OperationCanceledException) }   # a fast download never gets into the loop
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  while (-not [Threading.Tasks.Task]::WaitAny(@($Task), 200).Equals(0)) {
+    if (Test-ToolboxCancel) { throw (New-Object OperationCanceledException) }
+    if ($clock.Elapsed.TotalSeconds -gt $Seconds) { throw (New-Object TimeoutException 'The server does not answer') }
+  }
+  $Task.GetAwaiter().GetResult()
+}
+
+# Downloads to "$Dest.part" and renames it when every byte is there. A lost connection is picked up from the
+# same byte; the download fails only after $Attempts tries in a row that brought nothing.
+function Receive-ToolboxFile([string]$Url, [string]$Dest, [int]$Attempts = 5, [int]$Pause = 2, [int]$Silence = 25) {
+  $part = "$Dest.part"
+  Remove-Item $part -Force -ErrorAction SilentlyContinue
+  $got = [long]0; $total = [long]0; $etag = $null; $empty = 0
+  $buffer = New-Object byte[] 262144
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  while ($true) {
+    $request = $null; $response = $null; $in = $null; $out = $null; $file = $false; $before = $got
+    try {
+      $request = [Net.HttpWebRequest]::Create($Url)
+      $request.UserAgent = "somov-toolbox/$ToolboxVersion"
+      if ($got -gt 0) {
+        $request.AddRange($got)
+        if ($etag) { $request.Headers.Add('If-Range', $etag) }   # the file was replaced meanwhile: all of it again
+      }
+      $response = Wait-ToolboxTask $request.GetResponseAsync() $Silence
+      if ([int]$response.StatusCode -ne 206) { $got = [long]0 }
+      $total = $(if ($response.ContentLength -ge 0) { $got + $response.ContentLength } else { [long]-1 })
+      $etag = $response.Headers['ETag']; if ($etag -like 'W/*') { $etag = $null }
+      $in = $response.GetResponseStream()
+      $file = $true
+      $out = New-Object IO.FileStream $part, $(if ($got) { [IO.FileMode]::Append } else { [IO.FileMode]::Create }), ([IO.FileAccess]::Write)
+      $file = $false
+      Write-ToolboxStage 'download' $got $total
+      while (($n = Wait-ToolboxTask $in.ReadAsync($buffer, 0, $buffer.Length) $Silence) -gt 0) {
+        $file = $true; $out.Write($buffer, 0, $n); $file = $false
+        $got += $n
+        if ($clock.ElapsedMilliseconds -ge 250) { Write-ToolboxStage 'download' $got $total; $clock.Restart() }
+      }
+      $file = $true; $out.Dispose(); $out = $null
+      if ($total -lt 0 -or $got -eq $total) {
+        Write-ToolboxStage 'download' $got $got
+        Move-Item $part $Dest -Force -ErrorAction Stop
+        return
+      }
+      $file = $false
+      throw (New-Object IO.IOException 'The connection was closed too early')
+    } catch {
+      $e = $_.Exception
+      $web = $e; while ($web -and $web -isnot [Net.WebException]) { $web = $web.InnerException }
+      $stop = $e; while ($stop -and $stop -isnot [OperationCanceledException]) { $stop = $stop.InnerException }
+      if ($stop -and (Test-ToolboxCancel)) { throw $stop }
+      if ($file) { throw }                                    # disk full, or the antivirus took the file: no use in trying again
+      if ($web -and $web.Response) { throw $web }             # 404 and the like
+      if ($got -gt $before) { $empty = 0 }
+      $empty++
+      if ($empty -ge $Attempts) { throw (New-Object Net.WebException $e.Message) }
+      Write-ToolboxStage 'retry' $got $total
+      for ($i = 0; $i -lt $Pause * 5; $i++) {
+        if (Test-ToolboxCancel) { throw (New-Object OperationCanceledException) }
+        Start-Sleep -Milliseconds 200
+      }
+    } finally {
+      if ($out) { $out.Dispose() }
+      if ($request -and $got -ne $total) { $request.Abort() }   # otherwise closing would wait for the rest of the file
+      if ($in) { $in.Dispose() }
+      if ($response) { $response.Dispose() }
+    }
+  }
+}
+
 function Save-ToolboxFile([string]$Url, [string]$Dest) {
   $uriHost = ([uri]$Url).Host
   if ($uriHost -notin 'dl3.somov.org', 'somov.org') { throw "Refused: $uriHost is not a somov.org server" }
   New-Item -ItemType Directory -Force (Split-Path -Parent $Dest) | Out-Null
-  Invoke-WebRequest -Uri $Url -OutFile $Dest -UseBasicParsing -UserAgent "somov-toolbox/$ToolboxVersion"
+  Receive-ToolboxFile $Url $Dest | Out-Null
   $Dest
 }
 
@@ -210,31 +332,37 @@ function Invoke-ToolboxItem($Item, $File, [scriptblock]$Log) {
     switch (Get-ItemAction $Item) {
       'reg' {
         $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name)
+        Write-ToolboxStage 'run'
         $p = Start-Process reg.exe -ArgumentList "import `"$dest`"" -Wait -PassThru -WindowStyle Hidden
         return (Get-ExitResult $p)
       }
       'script' {
         $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name)
+        Write-ToolboxStage 'run'
         return (Get-ExitResult (Start-ToolboxCmd $dest $WorkDir -NoPause))
       }
       'exe' {
         $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name)
+        Write-ToolboxStage 'install'
         return (Get-ExitResult (Start-Process $dest -Wait -PassThru) 0, 3010, 1641)
       }
       'archive-run' {
         $folder = Join-Path $ArchiveDir $Item.id
         $dest = Save-ToolboxFile $File.url (Join-Path $folder $File.name)
+        Write-ToolboxStage 'unpack'
         Expand-Archive -Path $dest -DestinationPath $folder -Force
+        Write-ToolboxStage 'install'
         return (Get-ExitResult (Start-ToolboxCmd (Join-Path $folder $Item.run) $folder) 0, 3010, 1641)
       }
       'archive-open' {
         $folder = Join-Path $ArchiveDir $Item.id
         $dest = Save-ToolboxFile $File.url (Join-Path $folder $File.name)
-        if ($dest -like '*.zip') { Expand-Archive -Path $dest -DestinationPath $folder -Force }
+        if ($dest -like '*.zip') { Write-ToolboxStage 'unpack'; Expand-Archive -Path $dest -DestinationPath $folder -Force }
         Start-Process explorer.exe $folder
         return @{ Ok = $true; Message = T 'Done' }
       }
       'commands' {
+        Write-ToolboxStage 'run'
         switch ($Item.id) {
           'backup-drivers' {
             $folder = Select-ToolboxFolder
@@ -256,6 +384,7 @@ function Invoke-ToolboxItem($Item, $File, [scriptblock]$Log) {
       }
     }
   } catch {
+    if ($_.Exception -is [OperationCanceledException]) { return @{ Ok = $false; Cancelled = $true; Message = T 'Cancelled' } }
     if ($Item.id -eq 'defender-remover') {
       Start-Process 'windowsdefender://threatsettings'
       return @{ Ok = $false; Message = T 'DefenderHint' }
@@ -268,14 +397,18 @@ function Invoke-ToolboxItem($Item, $File, [scriptblock]$Log) {
 
 # Runs the ticked items one after another; one failure never stops the rest.
 function Invoke-ToolboxBatch($Selections, [scriptblock]$Log) {
-  $done = 0; $failed = @()
+  $done = 0; $failed = @(); $cancelled = 0
   foreach ($s in $Selections) {
-    try { $r = Invoke-ToolboxItem -Item $s.Item -File $s.File -Log $Log }
-    catch { $r = @{ Ok = $false; Message = "$_" } }
-    if ($r.Ok) { $done++ } else { $failed += $s.Item.id }
+    if (Test-ToolboxCancel) { $r = @{ Ok = $false; Cancelled = $true; Message = T 'Cancelled' } }
+    else {
+      Write-ToolboxStage 'start'
+      try { $r = Invoke-ToolboxItem -Item $s.Item -File $s.File -Log $Log }
+      catch { $r = @{ Ok = $false; Message = "$_" } }
+    }
+    if ($r.Ok) { $done++ } elseif ($r.Cancelled) { $cancelled++ } else { $failed += $s.Item.id }
     & $Log $s.Item $r
   }
-  @{ Done = $done; Failed = $failed }
+  @{ Done = $done; Failed = $failed; Cancelled = $cancelled }
 }
 
 # ---------------------------------------------------------------- window
@@ -452,10 +585,22 @@ $Xaml = @'
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
         <TextBlock x:Name="ProgressText" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
-        <TextBox x:Name="LogBox" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" FontSize="12" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="72" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
+        <ProgressBar x:Name="DownloadBar" Height="6" Margin="0,8,0,0" Maximum="1" Visibility="Collapsed">
+          <ProgressBar.Template>
+            <ControlTemplate TargetType="ProgressBar">
+              <Grid>
+                <Border x:Name="PART_Track" Background="#20242d" CornerRadius="3"/>
+                <Border x:Name="PART_Indicator" Background="#2563eb" CornerRadius="3" HorizontalAlignment="Left"/>
+              </Grid>
+            </ControlTemplate>
+          </ProgressBar.Template>
+        </ProgressBar>
+        <TextBlock x:Name="DownloadText" Foreground="#f0f2f5" FontSize="12.5" Margin="0,6,0,0" Visibility="Collapsed"/>
+        <TextBox x:Name="LogBox" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" FontSize="12" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="84" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
         <Button x:Name="ClearButton" Style="{StaticResource Quiet}" Margin="0,0,10,0" Padding="16,10" Visibility="Hidden"/>
+        <Button x:Name="CancelButton" Style="{StaticResource Quiet}" Margin="0,0,10,0" Padding="16,10" Visibility="Collapsed"/>
         <Button x:Name="ApplyButton" Style="{StaticResource Accent}"/>
       </StackPanel>
     </Grid>
@@ -491,8 +636,13 @@ function New-ItemBlock($Item, [string]$Lang) {
     foreach ($c in @($choices)) {
       $cb = New-Object System.Windows.Controls.CheckBox
       $label = New-TextBlock $c.Label '#f0f2f5' 14 $(if (@($choices).Count -gt 1) { 'Normal' } else { 'SemiBold' })
+      if ($c.File.size -ge 1MB) {
+        $size = New-Object System.Windows.Documents.Run ("   " + ((T 'MB') -f [Math]::Round($c.File.size / 1MB)))
+        $size.Foreground = [System.Windows.Media.BrushConverter]::new().ConvertFromString('#7d8696'); $size.FontSize = 12.5; $size.FontWeight = 'Normal'
+        $label.Inlines.Add($size)
+      }
       $cb.Content = $label
-      $cb.Tag = @{ Item = $Item; File = $c.File }
+      $cb.Tag = @{ Item = $Item; File = $c.File; Title = $c.Label }
       $cb.Margin = '0,4,0,0'
       $panel.Children.Add($cb) | Out-Null
     }
@@ -533,7 +683,7 @@ function Get-TickedChecks {
   }
 }
 
-function Get-CheckTitle($Check) { $Check.Content.Text }
+function Get-CheckTitle($Check) { $Check.Tag.Title }
 
 # Shows what is ticked: a number on every tab and on the Apply button, the names next to it
 function Update-ToolboxSelection {
@@ -544,7 +694,7 @@ function Update-ToolboxSelection {
     $script:TabCounts[$id].Text = $(if ($n) { "$n" } else { '' })
   }
   $w.FindName('ApplyButton').Content = $(if ($ticked.Count) { "$(T 'Apply') ($($ticked.Count))" } else { T 'Apply' })
-  $w.FindName('ClearButton').Visibility = $(if ($ticked.Count) { 'Visible' } else { 'Hidden' })
+  $w.FindName('ClearButton').Visibility = $(if ($script:Applying) { 'Collapsed' } elseif ($ticked.Count) { 'Visible' } else { 'Hidden' })
   if (-not $script:Applying) {
     $w.FindName('ProgressText').Text = $(if ($ticked.Count) { (T 'Selected') -f ((@($ticked) | ForEach-Object { Get-CheckTitle $_ }) -join ', ') } else { '' })
   }
@@ -675,6 +825,8 @@ function New-ToolboxWindow($Model, [string]$Lang) {
     Set-ToolboxOnline $script:Window $r.Offline
   })
   $w.FindName('ApplyButton').Add_Click({ Start-ToolboxApply })
+  $w.FindName('CancelButton').Content = T 'Cancel'
+  $w.FindName('CancelButton').Add_Click({ Stop-ToolboxApply })
   $w.FindName('ClearButton').Content = T 'ClearAll'
   $w.FindName('ClearButton').Add_Click({ foreach ($c in @(Get-TickedChecks)) { $c.IsChecked = $false } })
   $w
@@ -682,65 +834,172 @@ function New-ToolboxWindow($Model, [string]$Lang) {
 
 # The body of the background job. Self-contained (it runs as text in a new runspace): it loads the script,
 # runs the batch, reports every line to $Queue and ALWAYS ends with the ::done:: marker, even after an error.
-function Invoke-ToolboxApplyJob($ScriptPath, $Selections, $Queue, $Lang) {
-  $done = 0; $failed = 0
+function Invoke-ToolboxApplyJob($ScriptPath, $Selections, $Queue, $Lang, $Cancel) {
+  $done = 0; $failed = 0; $cancelled = 0
+  $asked = @{ Lang = $Lang; Cancel = $Cancel }   # in a runspace these names ARE the script's own variables: loading it resets them
   try {
     . $ScriptPath
-    $script:Lang = $Lang
-    $step = @{ Index = -1 }   # the batch reports the items in the order they were ticked
-    $log = { param($Item, $r) $step.Index++; if ($r.Ok) { $Queue.Enqueue("::ok::$($step.Index)") }; $Queue.Enqueue("$(if ($r.Ok) { '✓' } else { '✗' }) $($Item.title.$Lang) — $($r.Message)") }
+    $script:Lang = $asked.Lang
+    $script:Cancel = $asked.Cancel
+    $step = @{ Index = 0 }   # the batch takes the items in the order they were ticked
+    $script:Report = { param($Stage, $Got, $Total) $Queue.Enqueue("::stage::$($step.Index)::$Stage::$Got::$Total") }
+    $log = { param($Item, $r)
+      $state = if ($r.Ok) { 'ok' } elseif ($r.Cancelled) { 'cancelled' } else { 'failed' }
+      $Queue.Enqueue("::item::$($step.Index)::$state::$($r.Message)")
+      $step.Index++
+    }
     $res = Invoke-ToolboxBatch -Selections $Selections -Log $log
-    $done = $res.Done; $failed = @($res.Failed).Count
+    $done = $res.Done; $failed = @($res.Failed).Count; $cancelled = $res.Cancelled
   } catch {
     $Queue.Enqueue("✗ $_")
     $failed = [Math]::Max(1, @($Selections).Count - $done)
   } finally {
-    $Queue.Enqueue("::done::$done::$failed")
+    $Queue.Enqueue("::done::$done::$failed::$cancelled")
   }
+}
+
+# "312 из 555 МБ · 56% · 8,0 МБ/с · осталось 30 с"; $Speed is in bytes per second, 0 = not known yet
+function Format-ToolboxDownload([long]$Got, [long]$Total, [double]$Speed) {
+  $culture = [Globalization.CultureInfo]::GetCultureInfo($(if ($script:Lang -eq 'ru') { 'ru-RU' } else { 'en-US' }))
+  $mb = { param($v) $m = $v / 1MB; $m.ToString($(if ($m -lt 10) { '0.0' } else { '0' }), $culture) }
+  $parts = @()
+  if ($Total -gt 0) {
+    $parts += (T 'Of') -f (& $mb $Got), (& $mb $Total)
+    $parts += "$([Math]::Floor(100 * $Got / $Total))%"
+  } else { $parts += (T 'MB') -f (& $mb $Got) }
+  if ($Speed -gt 0 -and $Got -ne $Total) {
+    $parts += (T 'Speed') -f ($Speed / 1MB).ToString('0.0', $culture)
+    if ($Total -gt 0) {
+      $left = [Math]::Ceiling(($Total - $Got) / $Speed)
+      $parts += $(if ($left -lt 60) { (T 'LeftSec') -f $left } else { (T 'LeftMin') -f [Math]::Ceiling($left / 60) })
+    }
+  }
+  $parts -join ' · '
+}
+
+# The list under the progress: one line for every item of this run
+function Show-ToolboxRows([int]$Active = -1) {
+  $box = $script:Window.FindName('LogBox')
+  $box.Text = (@($script:Rows | ForEach-Object { "$($_.Mark) $($_.Title) — $($_.Text)" }) + @($script:ExtraLines)) -join "`r`n"
+  if ($Active -ge 0 -and $Active -lt $box.LineCount) { $box.ScrollToLine($Active) }
+}
+
+function Show-ToolboxDownload([bool]$Visible) {
+  $v = $(if ($Visible) { 'Visible' } else { 'Collapsed' })
+  $script:Window.FindName('DownloadBar').Visibility = $v
+  $script:Window.FindName('DownloadText').Visibility = $v
+}
+
+# One line from the background job changes the window. Returns $true for the last one.
+function Step-ToolboxApply([string]$Line) {
+  $w = $script:Window
+  $progress = $w.FindName('ProgressText')
+  if ($Line -like '::stage::*') {
+    $null, $null, $index, $stage, $got, $total = $Line -split '::'
+    $index = [int]$index; $got = [long]$got; $total = [long]$total
+    $row = $script:Rows[$index]
+    $mark, $text, $head = switch ($stage) {
+      'download' { '↓', 'StDownload', 'Downloading' }
+      'retry'    { '↓', 'StRetry', 'Downloading' }
+      'unpack'   { '●', 'StUnpack', 'Unpacking' }
+      'install'  { '●', 'StInstall', 'Installing' }
+      'run'      { '●', 'StRun', 'Working' }
+      default    { '●', 'StStart', 'Working' }
+    }
+    $script:Stage = $stage
+    if (-not $script:CancelState.Requested) { $progress.Text = (T $head) -f $row.Title, ($index + 1), @($script:Rows).Count }
+    if ($stage -eq 'download') {
+      # The speed of the last 5 seconds: steady enough to read, quick enough to be true
+      $now = [DateTime]::UtcNow
+      if ($script:Samples.Count -and $got -lt $script:Samples[$script:Samples.Count - 1].Got) { $script:Samples.Clear() }
+      [void]$script:Samples.Add(@{ At = $now; Got = $got })
+      while ($script:Samples.Count -gt 2 -and ($now - $script:Samples[0].At).TotalSeconds -gt 5) { $script:Samples.RemoveAt(0) }
+      $seconds = ($now - $script:Samples[0].At).TotalSeconds
+      $speed = $(if ($seconds -ge 1) { ($got - $script:Samples[0].Got) / $seconds } else { 0 })
+      $w.FindName('DownloadBar').Value = $(if ($total -gt 0) { $got / $total } else { 0 })
+      $w.FindName('DownloadText').Text = Format-ToolboxDownload $got $total $speed
+    } else { $script:Samples.Clear() }
+    if ($row.Stage -ne $stage) {
+      $row.Stage = $stage; $row.Mark = $mark; $row.Text = T $text
+      Show-ToolboxDownload ($stage -in 'download', 'retry')
+      Show-ToolboxRows $index
+    }
+    return $false
+  }
+  if ($Line -like '::item::*') {
+    $null, $null, $index, $state, $message = $Line -split '::', 5
+    $row = $script:Rows[[int]$index]
+    $row.Mark = @{ ok = '✓'; failed = '✗'; cancelled = '–' }[$state]
+    $row.Text = $(if ($message) { $message } else { T 'Done' })
+    $row.Stage = 'end'
+    $script:Samples.Clear()
+    Show-ToolboxDownload $false
+    if ($state -eq 'ok') { $script:ApplyTicked[[int]$index].IsChecked = $false }   # done: not run again by the next Apply
+    Show-ToolboxRows ([int]$index)
+    return $false
+  }
+  if ($Line -like '::done::*') {
+    $parts = $Line -split '::'
+    $script:Applying = $false
+    Show-ToolboxDownload $false
+    $w.FindName('CancelButton').Visibility = 'Collapsed'
+    $w.FindName('ApplyButton').IsEnabled = $true
+    Update-ToolboxSelection
+    $progress.Text = ((T 'Summary') -f $parts[2], $parts[3]) + $(if ([int]$parts[4]) { ' ' + ((T 'SummaryCancel') -f $parts[4]) })
+    return $true
+  }
+  [void]$script:ExtraLines.Add($Line)
+  Show-ToolboxRows
+  $false
+}
+
+# Cancel: a download stops at once; an installer that is already open is left to finish
+function Stop-ToolboxApply {
+  $script:CancelState.Requested = $true
+  $w = $script:Window
+  $w.FindName('CancelButton').IsEnabled = $false
+  $w.FindName('ProgressText').Text = T $(if ($script:Stage -in 'install', 'run', 'unpack') { 'CancelAfter' } else { 'Cancelling' })
 }
 
 # Runs the ticked items in a background runspace so the window stays alive while installers run
 function Start-ToolboxApply {
   $w = $script:Window
   $ticked = @(Get-TickedChecks)
-  $progress = $w.FindName('ProgressText')
-  if (-not $ticked.Count) { $progress.Text = T 'NothingTicked'; return }
+  if (-not $ticked.Count) { $w.FindName('ProgressText').Text = T 'NothingTicked'; return }
   $selections = @($ticked | ForEach-Object { $_.Tag })
+  $script:Applying = $true
+  $script:ApplyTicked = $ticked
+  $script:Rows = @($ticked | ForEach-Object { @{ Title = Get-CheckTitle $_; Mark = '·'; Text = T 'StWaiting'; Stage = '' } })
+  $script:ExtraLines = New-Object System.Collections.ArrayList
+  $script:Samples = New-Object System.Collections.ArrayList
+  $script:Stage = 'start'
+  $script:CancelState = [hashtable]::Synchronized(@{ Requested = $false })
   $w.FindName('ApplyButton').IsEnabled = $false
-  $script:Applying = $true   # the names give way to the progress until the run ends
-  $w.FindName('LogBox').Clear()   # the results of this run only
+  $cancel = $w.FindName('CancelButton'); $cancel.IsEnabled = $true; $cancel.Visibility = 'Visible'
+  Update-ToolboxSelection
+  Show-ToolboxRows 0
   $queue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
   $script:ApplyQueue = $queue
-  $script:ApplyTicked = $ticked
   $rs = [runspacefactory]::CreateRunspace(); $rs.ApartmentState = 'STA'; $rs.Open()
   $ps = [powershell]::Create(); $ps.Runspace = $rs
-  [void]$ps.AddScript(${function:Invoke-ToolboxApplyJob}.ToString()).AddArgument($PSCommandPath).AddArgument($selections).AddArgument($queue).AddArgument($script:Lang)
+  [void]$ps.AddScript(${function:Invoke-ToolboxApplyJob}.ToString()).AddArgument($PSCommandPath).AddArgument($selections).AddArgument($queue).AddArgument($script:Lang).AddArgument($script:CancelState)
   $script:ApplyHandle = $ps.BeginInvoke()
   $script:ApplyPs = $ps
   $script:ApplyRs = $rs
-  $progress.Text = (T 'Applying') -f (($ticked | ForEach-Object { Get-CheckTitle $_ }) -join ', ')
   $timer = New-Object System.Windows.Threading.DispatcherTimer
-  $timer.Interval = [TimeSpan]::FromMilliseconds(300)
+  $timer.Interval = [TimeSpan]::FromMilliseconds(200)
   $timer.Add_Tick({
     $line = $null
     # The job died without its done marker (should not happen, the job always sends one): end here
     if ($script:ApplyQueue.IsEmpty -and "$($script:ApplyPs.InvocationStateInfo.State)" -in 'Failed', 'Completed', 'Stopped') {
       $script:ApplyQueue.Enqueue("✗ $($script:ApplyPs.InvocationStateInfo.Reason)")
-      $script:ApplyQueue.Enqueue('::done::0::?')
+      $script:ApplyQueue.Enqueue('::done::0::1::0')
     }
     while ($script:ApplyQueue.TryDequeue([ref]$line)) {
-      if ($line -like '::done::*') {
-        $parts = $line -split '::'
-        $script:Window.FindName('ProgressText').Text = (T 'Summary') -f $parts[2], $parts[3]
-        $script:Window.FindName('ApplyButton').IsEnabled = $true
-        $script:Applying = $false
+      if (Step-ToolboxApply $line) {
         $this.Stop()
         $script:ApplyPs.Dispose(); $script:ApplyRs.Dispose()
         break
-      } elseif ($line -like '::ok::*') {
-        $script:ApplyTicked[[int]($line -split '::')[2]].IsChecked = $false   # done: not run again by the next Apply
-      } else {
-        $box = $script:Window.FindName('LogBox'); $box.AppendText("$line`r`n"); $box.ScrollToEnd()
       }
     }
   })

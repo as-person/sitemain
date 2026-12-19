@@ -84,7 +84,7 @@ Describe 'the apply job in a real runspace (as Start-ToolboxApply runs it)' {
     $ps.Invoke() | Out-Null
     $lines = @(); $line = $null; while ($q.TryDequeue([ref]$line)) { $lines += $line }
     $ps.Dispose(); $rs.Dispose()
-    ($lines -join ' | ') | Should Be '::done::0::0'
+    ($lines -join ' | ') | Should Be '::done::0::0::0'
   }
 }
 

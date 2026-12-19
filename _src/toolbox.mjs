@@ -15,9 +15,36 @@ const kindOf = item => {
   return 'link';
 };
 
-export function buildToolboxFeed(settings, { cdn, site }) {
+const urlOf = (cdn, file) => (/^https:/.test(file) ? file : `${cdn}${file}`);
+
+// Sizes of the programs and archives, shown in the toolbox: _src/data/file-sizes.json. The build asks the server only
+// for names it does not know yet (a new version has a new name); without internet the size is simply not shown.
+function fileSizes(root, settings, cdn) {
+  const path = join(root, '_src', 'data', 'file-sizes.json');
+  const known = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+  const files = settings.items.flatMap(i => [i.file, ...(i.downloads ?? []).map(d => d.file)]).filter(f => f && /\.(exe|zip|rar)$/i.test(f));
+  const sizes = {};
+  for (const file of files) {
+    sizes[file] = known[file];
+    if (sizes[file]) continue;
+    try {
+      const head = execFileSync('C:/Windows/System32/curl.exe', ['-sfI', '--max-time', '10', urlOf(cdn, file)], { encoding: 'utf8' });
+      sizes[file] = Number(head.match(/^content-length:\s*(\d+)/im)?.[1]) || undefined;
+    } catch { /* offline or not uploaded yet */ }
+    if (!sizes[file]) console.warn(`Toolbox: no size for ${file}`);
+  }
+  writeIfChanged(path, JSON.stringify(sizes, null, 2) + '\n');
+  return sizes;
+}
+
+export function buildToolboxFeed(settings, { cdn, site, sizes = {} }) {
   // a file is a name on dl3 or a full https:// address (the small Windows 10 .reg files live on the site: toolbox/win10/)
-  const fileEntry = (file, label) => ({ ...(label ? { label } : {}), url: /^https:/.test(file) ? file : `${cdn}${file}`, name: decodeURIComponent(file.split('/').pop()) });
+  const fileEntry = (file, label) => ({
+    ...(label ? { label } : {}),
+    url: urlOf(cdn, file),
+    name: decodeURIComponent(file.split('/').pop()),
+    ...(sizes[file] ? { size: sizes[file] } : {}),
+  });
   const items = settings.items.map(item => ({
     id: item.id,
     category: item.category,
@@ -39,7 +66,7 @@ export function buildToolboxFeed(settings, { cdn, site }) {
 export function writeToolboxFeed(root, settings, options) {
   const dir = join(root, 'toolbox');
   mkdirSync(dir, { recursive: true });
-  writeIfChanged(join(dir, 'items.json'), JSON.stringify(buildToolboxFeed(settings, options), null, 1) + '\n');
+  writeIfChanged(join(dir, 'items.json'), JSON.stringify(buildToolboxFeed(settings, { sizes: fileSizes(root, settings, options.cdn), ...options }), null, 1) + '\n');
 
   // version.json: what the installed toolboxes compare against; the hash guards the self-update
   const scriptPath = join(dir, 'somov-toolbox.ps1');
