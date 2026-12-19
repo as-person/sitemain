@@ -59,3 +59,26 @@ Describe 'Offline' {
     $w.FindName('ApplyButton').IsEnabled | Should Be $true
   }
 }
+
+Describe 'Version and news' {
+  $click = { param($b) $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs ([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
+  It 'both languages have news' { @($News.ru).Count | Should Be @($News.en).Count; @($News.ru).Count | Should BeGreaterThan 0 }
+  It 'an ordinary start shows the version and no banner; the version opens and closes the news' {
+    $w = New-ToolboxWindow -Model (& $model $false) -Lang 'ru'
+    $w.FindName('VersionButton').Content | Should Be "Версия $ToolboxVersion"
+    $w.FindName('NewsBanner').Visibility | Should Be 'Collapsed'
+    & $click $w.FindName('VersionButton')
+    $w.FindName('NewsBanner').Visibility | Should Be 'Visible'
+    $w.FindName('NewsTitle').Text | Should Match 'Что нового'
+    & $click $w.FindName('VersionButton')
+    $w.FindName('NewsBanner').Visibility | Should Be 'Collapsed'
+  }
+  It 'after an update the banner is there until it is closed' {
+    $m = & $model $false; $m.Updated = $true
+    $w = New-ToolboxWindow -Model $m -Lang 'ru'
+    $w.FindName('NewsBanner').Visibility | Should Be 'Visible'
+    $w.FindName('NewsTitle').Text | Should Match 'обновлён'
+    & $click $w.FindName('NewsClose')
+    $w.FindName('NewsBanner').Visibility | Should Be 'Collapsed'
+  }
+}

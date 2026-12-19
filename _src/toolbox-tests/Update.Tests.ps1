@@ -56,3 +56,36 @@ Describe 'Install-ToolboxCopy' {
     Assert-MockCalled Copy-Item -Times 0 -Exactly -Scope It
   }
 }
+
+Describe 'Test-ToolboxUpdated' {
+  $dir = Join-Path $env:TEMP 'somov-updated-test'
+  Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
+  New-Item -ItemType Directory $dir | Out-Null
+  $state = Join-Path $dir 'last-version.txt'; $new = Join-Path $dir 'new.ps1'; $self = Join-Path $dir 'self.ps1'
+  Set-Content $self 'script' -Encoding ASCII
+  $ask = { Test-ToolboxUpdated -StatePath $state -Downloaded $new -Self $self }
+  It 'a fresh install is not an update, and the version is remembered' {
+    & $ask | Should Be $false
+    Get-Content $state | Should Be $ToolboxVersion
+  }
+  It 'an older remembered version is an update, once' {
+    Set-Content $state '1.0.0' -Encoding ASCII
+    & $ask | Should Be $true
+    & $ask | Should Be $false
+  }
+  It 'after 1.0.0, which remembered nothing, the downloaded file tells' {
+    Remove-Item $state; Copy-Item $self $new
+    & $ask | Should Be $true
+    & $ask | Should Be $false
+  }
+  It 'another downloaded file does not count' {
+    Remove-Item $state; Set-Content $new 'other' -Encoding ASCII
+    & $ask | Should Be $false
+  }
+  It 'a broken state file does not stop the start' {
+    Set-Content $state 'garbage' -Encoding ASCII
+    & $ask | Should Be $false
+    Get-Content $state | Should Be $ToolboxVersion
+  }
+  Remove-Item $dir -Recurse -Force
+}

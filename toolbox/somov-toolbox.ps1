@@ -2,7 +2,7 @@
 # Open source: https://somov.org/toolbox/  ·  Windows PowerShell 5.1, WPF.
 # Saved as UTF-8 with BOM: PowerShell 5.1 reads files without a BOM as ANSI and would garble Russian text.
 
-$ToolboxVersion = '1.0.0'
+$ToolboxVersion = '1.0.1'
 $FeedUrl = 'https://somov.org/toolbox/items.json'
 $InstallDir = Join-Path $env:ProgramData 'somov\Toolbox'
 
@@ -93,6 +93,10 @@ $Strings = @{
     Site           = 'Сайт'
     Offline        = 'Для работы тулбокса нужен интернет. Подключитесь и нажмите «Проверить снова».'
     Retry          = 'Проверить снова'
+    Version        = 'Версия {0}'
+    Updated        = 'Toolbox обновлён до {0}'
+    WhatsNew       = 'Что нового в {0}'
+    Close          = 'Понятно'
   }
   en = @{
     Cancelled      = 'Cancelled'
@@ -114,9 +118,28 @@ $Strings = @{
     Site           = 'Website'
     Offline        = 'somov Toolbox needs the internet. Connect and press “Check again”.'
     Retry          = 'Check again'
+    Version        = 'Version {0}'
+    Updated        = 'Toolbox updated to {0}'
+    WhatsNew       = 'What is new in {0}'
+    Close          = 'Got it'
   }
 }
 function T([string]$Key) { $Strings[$script:Lang][$Key] }
+
+# What changed in $ToolboxVersion: rewrite these lines with every release. Shown once after an update
+# and any time by a click on the version number.
+$News = @{
+  ru = @(
+    'Для Windows 10 появились свои твики: чистая панель задач, тёмная тема, «Этот компьютер» на рабочем столе и другие.'
+    'Исправлено включение классического Windows Media Player в Windows 11.'
+    'В окне видна версия Toolbox, а после обновления — список изменений.'
+  )
+  en = @(
+    'Windows 10 has its own tweaks: clean taskbar, dark theme, This PC on the desktop and more.'
+    'Turning on the classic Windows Media Player in Windows 11 is fixed.'
+    'The window shows the Toolbox version and, after an update, what has changed.'
+  )
+}
 
 # ---------------------------------------------------------------- running items
 
@@ -375,7 +398,10 @@ $Xaml = @'
     </Grid.RowDefinitions>
     <Grid Grid.Row="0" Margin="0,0,0,18">
       <StackPanel>
-        <TextBlock Text="somov Toolbox" FontSize="22" FontWeight="Bold"/>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="somov Toolbox" FontSize="22" FontWeight="Bold"/>
+          <Button x:Name="VersionButton" Style="{StaticResource Quiet}" FontSize="12" Foreground="{StaticResource Muted}" Padding="9,3" Margin="12,3,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
         <TextBlock x:Name="OsText" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -384,12 +410,23 @@ $Xaml = @'
         <Button x:Name="SiteButton" Style="{StaticResource Quiet}"/>
       </StackPanel>
     </Grid>
-    <Border x:Name="OfflineBanner" Grid.Row="1" Background="#2a2112" BorderBrush="#5c4518" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,16" Visibility="Collapsed">
-      <Grid>
-        <TextBlock x:Name="OfflineText" Foreground="#f5d38a" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,160,0"/>
-        <Button x:Name="RetryButton" Style="{StaticResource Quiet}" HorizontalAlignment="Right"/>
-      </Grid>
-    </Border>
+    <StackPanel Grid.Row="1">
+      <Border x:Name="OfflineBanner" Background="#2a2112" BorderBrush="#5c4518" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,16" Visibility="Collapsed">
+        <Grid>
+          <TextBlock x:Name="OfflineText" Foreground="#f5d38a" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,160,0"/>
+          <Button x:Name="RetryButton" Style="{StaticResource Quiet}" HorizontalAlignment="Right"/>
+        </Grid>
+      </Border>
+      <Border x:Name="NewsBanner" Background="#121c30" BorderBrush="#24417a" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,16" Visibility="Collapsed">
+        <Grid>
+          <StackPanel Margin="0,0,130,0">
+            <TextBlock x:Name="NewsTitle" Foreground="#8fb4ff" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <StackPanel x:Name="NewsLines" Margin="0,4,0,0"/>
+          </StackPanel>
+          <Button x:Name="NewsClose" Style="{StaticResource Quiet}" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+        </Grid>
+      </Border>
+    </StackPanel>
     <Grid Grid.Row="2">
       <Grid.ColumnDefinitions><ColumnDefinition Width="260"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
       <ListBox x:Name="CategoryList" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,20,0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
@@ -473,6 +510,12 @@ function Set-ToolboxOnline($Window, [bool]$Offline) {
   $Window.FindName('ApplyButton').IsEnabled = -not $Offline
 }
 
+# The "what is new" block: by itself after an update, or by a click on the version number
+function Show-ToolboxNews($Window, [bool]$Updated) {
+  $Window.FindName('NewsTitle').Text = (T $(if ($Updated) { 'Updated' } else { 'WhatsNew' })) -f $ToolboxVersion
+  $Window.FindName('NewsBanner').Visibility = 'Visible'
+}
+
 function New-ToolboxWindow($Model, [string]$Lang) {
   Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
   $script:Lang = $Lang
@@ -486,6 +529,18 @@ function New-ToolboxWindow($Model, [string]$Lang) {
   $w.FindName('OfflineText').Text = T 'Offline'
   $w.FindName('RetryButton').Content = T 'Retry'
   $w.FindName('ApplyButton').Content = T 'Apply'
+  foreach ($line in $News[$Lang]) {
+    $t = New-TextBlock "•  $line" '#c9d3e4'; $t.Margin = '0,3,0,0'
+    $w.FindName('NewsLines').Children.Add($t) | Out-Null
+  }
+  $w.FindName('NewsClose').Content = T 'Close'
+  $w.FindName('NewsClose').Add_Click({ $script:Window.FindName('NewsBanner').Visibility = 'Collapsed' })
+  $w.FindName('VersionButton').Content = (T 'Version') -f $ToolboxVersion
+  $w.FindName('VersionButton').Add_Click({
+    $banner = $script:Window.FindName('NewsBanner')
+    if ($banner.Visibility -eq 'Visible') { $banner.Visibility = 'Collapsed' } else { Show-ToolboxNews $script:Window $false }
+  })
+  if ($Model.Updated) { Show-ToolboxNews $w $true }
 
   # One panel per category, built once so ticks survive switching
   $script:Panels = [ordered]@{}
@@ -631,6 +686,25 @@ function Update-Toolbox([string]$Target = (Join-Path $InstallDir 'somov-toolbox.
   } catch { return $false }
 }
 
+# True once after an update. The last version that ran is kept next to the script. Version 1.0.0 kept nothing:
+# after its update the downloaded file is still in $WorkDir, and it is this very script.
+function Test-ToolboxUpdated(
+  [string]$StatePath = (Join-Path $InstallDir 'last-version.txt'),
+  [string]$Downloaded = (Join-Path $WorkDir 'somov-toolbox.new.ps1'),
+  [string]$Self = $PSCommandPath
+) {
+  $updated = $false
+  try {
+    if (Test-Path $StatePath) {
+      $updated = (Compare-ToolboxVersion $ToolboxVersion "$(Get-Content $StatePath -TotalCount 1)".Trim()) -gt 0
+    } elseif (Test-Path $Downloaded) {
+      $updated = Test-FileHash $Downloaded (Get-FileHash $Self -Algorithm SHA256).Hash
+    }
+  } catch { }
+  try { Set-Content $StatePath -Value $ToolboxVersion -Encoding ASCII } catch { }
+  $updated
+}
+
 function New-ToolboxShortcut([string]$Script, [string]$LinkPath) {
   $shell = New-Object -ComObject WScript.Shell
   $lnk = $shell.CreateShortcut($LinkPath)
@@ -676,7 +750,7 @@ function Start-Toolbox {
     if (Test-Path $local) { $r = @{ Feed = (Get-Content $local -Raw -Encoding UTF8 | ConvertFrom-Json); Offline = $true } }
   }
   $os = Get-OsFamily ([int](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuild)
-  $model = @{ Feed = $r.Feed; Offline = $r.Offline; Os = $os; Selection = (Select-ToolboxItems -Feed $r.Feed -Os $os); OsText = (Get-OsText) }
+  $model = @{ Feed = $r.Feed; Offline = $r.Offline; Os = $os; Selection = (Select-ToolboxItems -Feed $r.Feed -Os $os); OsText = (Get-OsText); Updated = (Test-ToolboxUpdated) }
   $w = New-ToolboxWindow -Model $model -Lang $lang
   [void]$w.ShowDialog()
 }
