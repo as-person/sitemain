@@ -1103,6 +1103,7 @@
     const chips = $$('.chip');
     const count = $('#result-count');
     const empty = $('#empty');
+    const toolboxCard = $('.toolbox-card');
     let category = 'all';
 
     function applyFilter() {
@@ -1121,10 +1122,12 @@
       groups.forEach(group => {
         group.hidden = !$$('.item', group).some(item => !item.hidden);
       });
-      empty.hidden = visible > 0;
+      // The Toolbox card stands between the search and the list: it steps aside for results, unless it is what they look for
+      if (toolboxCard) toolboxCard.hidden = words.length ? !words.every(w => 'somov toolbox тулбокс'.includes(w)) : category !== 'all';
+      empty.hidden = visible > 0 || Boolean(toolboxCard && !toolboxCard.hidden);
       // "Nothing found" has its own link to the chat: the line under the list would repeat it
       $$('.page .help-line').forEach(line => { line.hidden = visible === 0; });
-      count.textContent = t('found') + ': ' + visible;
+      count.textContent = t('found') + ': ' + (visible + (words.length && toolboxCard && !toolboxCard.hidden ? 1 : 0));
     }
 
     search.addEventListener('input', applyFilter);

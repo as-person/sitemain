@@ -2244,7 +2244,7 @@ html:has(.share-menu:not([hidden]), .dd-list:not([hidden])) .snow-front { opacit
 .archive-current + .archive-current { margin-top: -1px; }
 /* somov Toolbox on /settings-for-windows (2026-11-23): boxless like the lists, hairlines above and below,
    the download on the right like an item's action; one column on phones */
-.toolbox-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: start; margin: 28px 0 36px; padding: 22px 0; border-block: 1px solid var(--hairline); }
+.toolbox-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: start; margin: 24px 0 20px; padding: 22px 0; border-block: 1px solid var(--hairline); }
 .toolbox-card-title { font-size: 1.375rem; letter-spacing: -.015em; }
 .toolbox-card-desc { margin-top: 8px; color: var(--text); font-size: 1rem; }
 .toolbox-card-note { margin-top: 6px; color: var(--muted); font-size: var(--fs-sm); }

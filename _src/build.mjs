@@ -1029,16 +1029,6 @@ function settingsPage() {
       <h1 class="page-title">${L('Settings for Windows', 'Настройки для Windows')}</h1>
       <p class="page-sub">${L('Tools, tweaks and guides', 'Утилиты, твики и инструкции')}</p>
 
-      ${toolbox.publish ? `      <!-- somov Toolbox: everything on this page in one window on the user's PC (toolbox/, built from settings.json) -->
-      <section class="toolbox-card" ${attr('aria-label', 'somov Toolbox', 'somov Toolbox')}>
-        <div>
-          <h2 class="toolbox-card-title">somov Toolbox</h2>
-          <p class="toolbox-card-desc">${L('Everything on this page in one window: tick what you need and press Apply. For Windows 10 and 11.', 'Всё с этой страницы в одном окне: отметьте нужное и нажмите «Применить». Для Windows 10 и 11.')}</p>
-          <p class="toolbox-card-note">${L('Unpack the zip and run <b>Start somov Toolbox.cmd</b>. In builds by somov it is already on the desktop.', 'Распакуйте архив и запустите <b>Start somov Toolbox.cmd</b>. В сборках от somov он уже на рабочем столе.')}</p>
-        </div>
-        <a class="btn btn-secondary btn-sm toolbox-card-btn" href="/toolbox/somov-toolbox.zip" download ${countAttr('somov-toolbox.zip', 'download')}>${icon('download')} <span>${S.download}</span> <span class="file-type">.zip</span></a>
-      </section>` : ''}
-
       <div class="toolbar">
         <label class="search">
           <span class="sr-only">${L('Search', 'Поиск')}</span>
@@ -1052,6 +1042,16 @@ function settingsPage() {
         ${featured.show ? `<button type="button" class="chip" data-category="featured" aria-pressed="false">${T(featured.heading)}</button>` : ''}
         ${settings.categories.map(c => `<button type="button" class="chip" data-category="${c.id}" aria-pressed="false">${T(c.title)}</button>`).join('\n        ')}
       </div>
+
+      ${toolbox.publish ? `<!-- somov Toolbox: everything on this page in one window on the user's PC (toolbox/, built from settings.json) -->
+      <section class="toolbox-card" ${attr('aria-label', 'somov Toolbox', 'somov Toolbox')}>
+        <div>
+          <h2 class="toolbox-card-title">somov Toolbox</h2>
+          <p class="toolbox-card-desc">${L('Everything on this page in one window: tick what you need and press Apply. For Windows 10 and 11.', 'Всё с этой страницы в одном окне: отметьте нужное и нажмите «Применить». Для Windows 10 и 11.')}</p>
+          <p class="toolbox-card-note">${L('Unpack the zip and run <b>Start somov Toolbox.cmd</b>. In builds by somov it is already on the desktop.', 'Распакуйте архив и запустите <b>Start somov Toolbox.cmd</b>. В сборках от somov он уже на рабочем столе.')}</p>
+        </div>
+        <a class="btn btn-secondary btn-sm toolbox-card-btn" href="/toolbox/somov-toolbox.zip" download ${countAttr('somov-toolbox.zip', 'download')}>${icon('download')} <span>${S.download}</span> <span class="file-type">.zip</span></a>
+      </section>` : ''}
 
       <p class="result-count" id="result-count" role="status"></p>
       <details class="owner-stats" id="owner-stats" hidden>
