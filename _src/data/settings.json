@@ -27,21 +27,51 @@
       "file": "OldContextMenu.reg", "tags": ["reboot"]
     },
     {
-      "id": "classic-notepad", "category": "tweaks",
+      "id": "win10-clean-taskbar", "category": "tweaks", "os": "10",
+      "title": { "en": "Clean taskbar in Windows 10", "ru": "Чистая панель задач Windows 10" },
+      "desc": { "en": "For Windows 10. Turns the wide search box into an icon and hides Task View, Cortana, People, Meet Now and News. Works after a restart.", "ru": "Для Windows 10. Вместо широкой строки поиска остаётся значок, убираются «Представление задач», Кортана, «Люди», «Провести собрание» и новости. Сработает после перезагрузки." },
+      "file": "https://somov.org/toolbox/win10/Win10_CleanTaskbar.reg", "tags": ["reboot"]
+    },
+    {
+      "id": "win10-dark-theme", "category": "tweaks", "os": "10",
+      "title": { "en": "Dark theme in Windows 10", "ru": "Тёмная тема Windows 10" },
+      "desc": { "en": "For Windows 10. Turns on the dark theme for windows, apps and the taskbar. Works fully after a restart.", "ru": "Для Windows 10. Включает тёмную тему для окон, приложений и панели задач. Полностью сработает после перезагрузки." },
+      "file": "https://somov.org/toolbox/win10/Win10_DarkTheme.reg", "tags": ["reboot"]
+    },
+    {
+      "id": "win10-this-pc", "category": "tweaks", "os": "10",
+      "title": { "en": "“This PC” on the desktop and in File Explorer", "ru": "«Этот компьютер» на рабочем столе и в Проводнике" },
+      "desc": { "en": "For Windows 10. Adds the This PC icon to the desktop, and File Explorer opens on This PC instead of Quick access. Works after a restart.", "ru": "Для Windows 10. Добавляет значок «Этот компьютер» на рабочий стол, а Проводник открывается на нём, а не на «Быстром доступе». Сработает после перезагрузки." },
+      "file": "https://somov.org/toolbox/win10/Win10_ThisPC.reg", "tags": ["reboot"]
+    },
+    {
+      "id": "win10-3d-objects", "category": "tweaks", "os": "10",
+      "title": { "en": "Remove “3D Objects” from File Explorer", "ru": "Убрать «Объёмные объекты» из Проводника" },
+      "desc": { "en": "For Windows 10. Hides the 3D Objects folder in This PC. The folder itself and its files stay in your profile.", "ru": "Для Windows 10. Убирает папку «Объёмные объекты» из «Этого компьютера». Сама папка и файлы в ней остаются в вашем профиле." },
+      "file": "https://somov.org/toolbox/win10/Win10_Remove3DObjects.reg", "tags": ["reboot"]
+    },
+    {
+      "id": "win10-clock-seconds", "category": "tweaks", "os": "10",
+      "title": { "en": "Seconds in the taskbar clock", "ru": "Секунды в часах на панели задач" },
+      "desc": { "en": "For Windows 10. The taskbar clock shows seconds. Works after a restart.", "ru": "Для Windows 10. Часы на панели задач показывают секунды. Сработает после перезагрузки." },
+      "file": "https://somov.org/toolbox/win10/Win10_ClockSeconds.reg", "tags": ["reboot"]
+    },
+    {
+      "id": "classic-notepad", "category": "tweaks", "os": "11",
       "title": { "en": "Classic Notepad", "ru": "Классический Блокнот" },
-      "desc": { "en": "Brings back the classic Notepad.", "ru": "Возвращает классический Блокнот." },
+      "desc": { "en": "For Windows 11. Brings back the classic Notepad.", "ru": "Для Windows 11. Возвращает классический Блокнот." },
       "file": "notepad.reg"
     },
     {
-      "id": "classic-media-player", "category": "tweaks",
+      "id": "classic-media-player", "category": "tweaks", "os": "11",
       "title": { "en": "Classic Windows Media Player", "ru": "Классический Windows Media Player" },
-      "desc": { "en": "Brings back the classic Windows Media Player.", "ru": "Возвращает классический Windows Media Player." },
+      "desc": { "en": "For Windows 11. Brings back the classic Windows Media Player.", "ru": "Для Windows 11. Возвращает классический Windows Media Player." },
       "file": "WinMediaPlayer.cmd"
     },
     {
-      "id": "classic-photo-viewer", "category": "tweaks",
+      "id": "classic-photo-viewer", "category": "tweaks", "os": "11",
       "title": { "en": "Classic Windows Photo Viewer", "ru": "Классический Windows Photo Viewer" },
-      "desc": { "en": "Brings back the classic Windows Photo Viewer.", "ru": "Возвращает классический Windows Photo Viewer." },
+      "desc": { "en": "For Windows 11. Brings back the classic Windows Photo Viewer.", "ru": "Для Windows 11. Возвращает классический Windows Photo Viewer." },
       "file": "WinPhotoViewer.reg"
     },
     {

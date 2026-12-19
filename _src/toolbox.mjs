@@ -16,7 +16,8 @@ const kindOf = item => {
 };
 
 export function buildToolboxFeed(settings, { cdn, site }) {
-  const fileEntry = (file, label) => ({ ...(label ? { label } : {}), url: `${cdn}${file}`, name: decodeURIComponent(file) });
+  // a file is a name on dl3 or a full https:// address (the small Windows 10 .reg files live on the site: toolbox/win10/)
+  const fileEntry = (file, label) => ({ ...(label ? { label } : {}), url: /^https:/.test(file) ? file : `${cdn}${file}`, name: decodeURIComponent(file.split('/').pop()) });
   const items = settings.items.map(item => ({
     id: item.id,
     category: item.category,

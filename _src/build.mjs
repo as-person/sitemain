@@ -23,6 +23,8 @@ const archive = readJson('archive.json'); // old builds; "publish": false builds
 
 const SITE = 'https://somov.org';
 const CDN = 'https://dl3.somov.org/';
+// A tweak's file: a name on dl3, or a full https:// address
+const tweakUrl = file => (/^https:/.test(file) ? file : CDN + file);
 const GA_ID = 'G-4RBN0G8775';
 const YM_ID = 114172668; // Yandex.Metrika
 const TELEGRAM = 'https://t.me/+gmXk9-zXZ405YWY6'; // an invite link of the public channel (Invite links): Telegram counts who joined from the site. Keep it.
@@ -883,7 +885,7 @@ const textIn = (value, lang) => (value && typeof value === 'object' ? value[lang
 // Owner-only counter line of a tweak: file downloads (counted by the server), copies and link clicks (reported by the site).
 // "warning" in settings.json: something to know before applying the tweak
 const tweakWarning = item => (item.warning ? `<p class="item-warning">${icon('alert')}<span>${T(item.warning)}</span></p>` : '');
-const tweakFiles = item => [item.file, ...(item.downloads ?? []).map(d => d.file)].filter(Boolean).map(f => decodeURIComponent(f));
+const tweakFiles = item => [item.file, ...(item.downloads ?? []).map(d => d.file)].filter(f => f && !/^https:/.test(f)).map(f => decodeURIComponent(f));   // only dl3 counts downloads
 const tweakStats = item => {
   const kinds = [tweakFiles(item).length && 'download', item.commands && 'copy', item.links?.length && 'link'].filter(Boolean);
   return kinds.length ? `<div class="stats-line tweak-stats" data-tweak-stats="${item.id}" data-kinds="${kinds.join(',')}" hidden></div>` : '';
@@ -951,7 +953,7 @@ function settingsPage() {
     const categoryTitle = settings.categories.find(c => c.id === item.category)?.title;
     const searchText = [
       ...plain(categoryTitle), ...(SEARCH_EXTRA[item.id] ?? []), ...(SEARCH_EXTRA[item.category] ?? []),
-      ...plain(item.title), ...plain(item.desc), ...plain(item.warning), item.file ? decodeURIComponent(item.file) : '',
+      ...plain(item.title), ...plain(item.desc), ...plain(item.warning), item.file ? decodeURIComponent(item.file.split('/').pop()) : '',
       ...(item.commands ?? []).flatMap(c => [...plain(c.label), c.code]),
       ...(item.downloads ?? []).map(d => d.label),
       ...(item.keys ?? []).flatMap(k => [...plain(k.combo), ...plain(k.desc)]),
@@ -975,7 +977,7 @@ function settingsPage() {
             ${tweakStats(item)}
           </div>
           ${hasAction ? `<div class="item-action">
-            <a class="btn btn-secondary btn-sm" href="${CDN}${item.file}">${icon('download')} <span>${S.download}</span> <span class="file-type">${fileType(item.file)}</span></a>
+            <a class="btn btn-secondary btn-sm" href="${tweakUrl(item.file)}">${icon('download')} <span>${S.download}</span> <span class="file-type">${fileType(item.file)}</span></a>
           </div>` : ''}
         </article>`;
   };
@@ -1108,7 +1110,7 @@ function tweakPage(item) {
 
   const action = item.file ? `<section class="tweak-card">
           <div class="tweak-download">
-            <a class="btn btn-primary" href="${CDN}${item.file}">${icon('download')} <span>${S.download}</span></a>
+            <a class="btn btn-primary" href="${tweakUrl(item.file)}">${icon('download')} <span>${S.download}</span></a>
             <span class="file-type">${fileTypeOf(item.file)}</span>
           </div>
           <h2>${L('How to apply', 'Как применить')}</h2>

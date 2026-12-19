@@ -13,6 +13,18 @@ test('a .reg item is a reg kind with its dl3 url', () => {
   assert.equal(item('classic-notepad').files[0].url, 'https://dl3.somov.org/notepad.reg');
 });
 
+test('the Windows 10 tweaks are only for Windows 10 and their files are in the repo', () => {
+  const own = feed.items.filter(i => i.id.startsWith('win10-'));
+  assert.equal(own.length, 5);
+  for (const i of own) {
+    assert.equal(i.os, '10', i.id);
+    assert.equal(i.kind, 'reg', i.id);
+    assert.ok(i.files[0].url.startsWith('https://somov.org/toolbox/win10/'), i.id);
+    const text = readFileSync(new URL(`../toolbox/win10/${i.files[0].name}`, import.meta.url), 'latin1');
+    assert.ok(text.startsWith('Windows Registry Editor Version 5.00\r\n'), i.id);
+  }
+});
+
 test('browsers become one exe item with four labelled files', () => {
   const b = item('browsers');
   assert.equal(b.kind, 'exe');
@@ -39,7 +51,8 @@ test('advanced and os flags', () => {
   assert.equal(feed.items.filter(i => i.advanced).length, 3);
   for (const id of ['drag-and-drop', 'explorer-tabs', 'old-context-menu']) assert.equal(item(id).os, '11', id);
   assert.equal(item('turn-off-telemetry').os, '10');
-  assert.equal(item('classic-notepad').os, undefined);
+  for (const id of ['classic-notepad', 'classic-media-player', 'classic-photo-viewer']) assert.equal(item(id).os, '11', id);
+  assert.equal(item('num-lock').os, undefined);
 });
 
 test('categories keep the site order and every item links to its page', () => {

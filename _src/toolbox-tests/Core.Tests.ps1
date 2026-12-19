@@ -29,7 +29,7 @@ Describe 'Get-ToolboxFeed' {
     Mock Invoke-RestMethod { throw 'no network' }
     $r = Get-ToolboxFeed -Url 'https://somov.org/toolbox/items.json' -CachePath $feedPath
     $r.Offline | Should Be $true
-    @($r.Feed.items).Count | Should Be 33
+    @($r.Feed.items).Count | Should Be 38
   }
   It 'without a cache returns an empty feed, offline' {
     Mock Invoke-RestMethod { throw 'no network' }

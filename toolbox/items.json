@@ -121,6 +121,131 @@
    }
   },
   {
+   "id": "win10-clean-taskbar",
+   "category": "tweaks",
+   "title": {
+    "en": "Clean taskbar in Windows 10",
+    "ru": "Чистая панель задач Windows 10"
+   },
+   "desc": {
+    "en": "For Windows 10. Turns the wide search box into an icon and hides Task View, Cortana, People, Meet Now and News. Works after a restart.",
+    "ru": "Для Windows 10. Вместо широкой строки поиска остаётся значок, убираются «Представление задач», Кортана, «Люди», «Провести собрание» и новости. Сработает после перезагрузки."
+   },
+   "advanced": false,
+   "os": "10",
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://somov.org/toolbox/win10/Win10_CleanTaskbar.reg",
+     "name": "Win10_CleanTaskbar.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/win10-clean-taskbar",
+    "ru": "https://somov.org/ru/tweaks/win10-clean-taskbar"
+   }
+  },
+  {
+   "id": "win10-dark-theme",
+   "category": "tweaks",
+   "title": {
+    "en": "Dark theme in Windows 10",
+    "ru": "Тёмная тема Windows 10"
+   },
+   "desc": {
+    "en": "For Windows 10. Turns on the dark theme for windows, apps and the taskbar. Works fully after a restart.",
+    "ru": "Для Windows 10. Включает тёмную тему для окон, приложений и панели задач. Полностью сработает после перезагрузки."
+   },
+   "advanced": false,
+   "os": "10",
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://somov.org/toolbox/win10/Win10_DarkTheme.reg",
+     "name": "Win10_DarkTheme.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/win10-dark-theme",
+    "ru": "https://somov.org/ru/tweaks/win10-dark-theme"
+   }
+  },
+  {
+   "id": "win10-this-pc",
+   "category": "tweaks",
+   "title": {
+    "en": "“This PC” on the desktop and in File Explorer",
+    "ru": "«Этот компьютер» на рабочем столе и в Проводнике"
+   },
+   "desc": {
+    "en": "For Windows 10. Adds the This PC icon to the desktop, and File Explorer opens on This PC instead of Quick access. Works after a restart.",
+    "ru": "Для Windows 10. Добавляет значок «Этот компьютер» на рабочий стол, а Проводник открывается на нём, а не на «Быстром доступе». Сработает после перезагрузки."
+   },
+   "advanced": false,
+   "os": "10",
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://somov.org/toolbox/win10/Win10_ThisPC.reg",
+     "name": "Win10_ThisPC.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/win10-this-pc",
+    "ru": "https://somov.org/ru/tweaks/win10-this-pc"
+   }
+  },
+  {
+   "id": "win10-3d-objects",
+   "category": "tweaks",
+   "title": {
+    "en": "Remove “3D Objects” from File Explorer",
+    "ru": "Убрать «Объёмные объекты» из Проводника"
+   },
+   "desc": {
+    "en": "For Windows 10. Hides the 3D Objects folder in This PC. The folder itself and its files stay in your profile.",
+    "ru": "Для Windows 10. Убирает папку «Объёмные объекты» из «Этого компьютера». Сама папка и файлы в ней остаются в вашем профиле."
+   },
+   "advanced": false,
+   "os": "10",
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://somov.org/toolbox/win10/Win10_Remove3DObjects.reg",
+     "name": "Win10_Remove3DObjects.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/win10-3d-objects",
+    "ru": "https://somov.org/ru/tweaks/win10-3d-objects"
+   }
+  },
+  {
+   "id": "win10-clock-seconds",
+   "category": "tweaks",
+   "title": {
+    "en": "Seconds in the taskbar clock",
+    "ru": "Секунды в часах на панели задач"
+   },
+   "desc": {
+    "en": "For Windows 10. The taskbar clock shows seconds. Works after a restart.",
+    "ru": "Для Windows 10. Часы на панели задач показывают секунды. Сработает после перезагрузки."
+   },
+   "advanced": false,
+   "os": "10",
+   "kind": "reg",
+   "files": [
+    {
+     "url": "https://somov.org/toolbox/win10/Win10_ClockSeconds.reg",
+     "name": "Win10_ClockSeconds.reg"
+    }
+   ],
+   "page": {
+    "en": "https://somov.org/tweaks/win10-clock-seconds",
+    "ru": "https://somov.org/ru/tweaks/win10-clock-seconds"
+   }
+  },
+  {
    "id": "classic-notepad",
    "category": "tweaks",
    "title": {
@@ -128,10 +253,11 @@
     "ru": "Классический Блокнот"
    },
    "desc": {
-    "en": "Brings back the classic Notepad.",
-    "ru": "Возвращает классический Блокнот."
+    "en": "For Windows 11. Brings back the classic Notepad.",
+    "ru": "Для Windows 11. Возвращает классический Блокнот."
    },
    "advanced": false,
+   "os": "11",
    "kind": "reg",
    "files": [
     {
@@ -152,10 +278,11 @@
     "ru": "Классический Windows Media Player"
    },
    "desc": {
-    "en": "Brings back the classic Windows Media Player.",
-    "ru": "Возвращает классический Windows Media Player."
+    "en": "For Windows 11. Brings back the classic Windows Media Player.",
+    "ru": "Для Windows 11. Возвращает классический Windows Media Player."
    },
    "advanced": false,
+   "os": "11",
    "kind": "script",
    "files": [
     {
@@ -176,10 +303,11 @@
     "ru": "Классический Windows Photo Viewer"
    },
    "desc": {
-    "en": "Brings back the classic Windows Photo Viewer.",
-    "ru": "Возвращает классический Windows Photo Viewer."
+    "en": "For Windows 11. Brings back the classic Windows Photo Viewer.",
+    "ru": "Для Windows 11. Возвращает классический Windows Photo Viewer."
    },
    "advanced": false,
+   "os": "11",
    "kind": "reg",
    "files": [
     {

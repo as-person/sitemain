@@ -2,3 +2,4 @@
 toolbox/*.ps1 -text
 toolbox/*.cmd -text
 toolbox/*.zip binary
+toolbox/win10/*.reg -text
