@@ -2,7 +2,7 @@
 # Open source: https://somov.org/toolbox/  ·  Windows PowerShell 5.1, WPF.
 # Saved as UTF-8 with BOM: PowerShell 5.1 reads files without a BOM as ANSI and would garble Russian text.
 
-$ToolboxVersion = '1.1.0'
+$ToolboxVersion = '1.1.1'
 $FeedUrl = 'https://somov.org/toolbox/items.json'
 $InstallDir = Join-Path $env:ProgramData 'somov\Toolbox'
 
@@ -233,14 +233,14 @@ $News = @{
     'Новая вкладка «Рекомендуем»: каждый пункт теперь стоит в одном месте.'
     'Перезагрузка по кнопке, когда всё выполнено, и вопрос, если закрыть окно во время работы.'
     'Каждый файл сверяется с проверенным, прежде чем запуститься.'
-    'Новое оформление окна и значок.'
+    'Новое оформление окна и значок, в том числе на панели задач.'
   )
   en = @(
     'You can see what is already on or installed, and tweaks can be undone.'
     'The new “Recommended” tab: every item now stands in one place.'
     'A restart button when everything is done, and a question if you close the window during the work.'
     'Every file is compared with the checked one before it starts.'
-    'A new look of the window and a new icon.'
+    'A new look of the window and a new icon, on the taskbar too.'
   )
 }
 
@@ -1477,10 +1477,19 @@ function Exit-ToolboxInstance {
   if ($script:Wake) { $script:Wake.Dispose(); $script:Wake = $null }
 }
 
+# Without a name of its own the window counts as PowerShell: the taskbar shows the PowerShell icon
+function Set-ToolboxAppId([string]$Id = 'somov.Toolbox') {
+  try {
+    Add-Type -Namespace Somov -Name Taskbar -MemberDefinition '[DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SetCurrentProcessExplicitAppUserModelID(string id);'
+    [void][Somov.Taskbar]::SetCurrentProcessExplicitAppUserModelID($Id)
+  } catch { }
+}
+
 # The body of the background job at the start: the new version, the icon, the list
 function Invoke-ToolboxStartJob($ScriptPath, $Full) {
   . $ScriptPath
   if ($Full) {
+    Set-ToolboxAppId
     if (Update-Toolbox) { return @{ Updated = $true } }
     Update-ToolboxIcon
   }
@@ -1513,7 +1522,7 @@ function New-ToolboxSplash {
   Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
   $w = [Windows.Markup.XamlReader]::Parse(@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="somov Toolbox" Width="340" Height="120" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
+        Title="somov Toolbox" Width="340" Height="120" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" UseLayoutRounding="True">
   <Border Background="#0f1115" BorderBrush="#2b303a" BorderThickness="1" CornerRadius="14" Padding="26,0">
     <StackPanel VerticalAlignment="Center">

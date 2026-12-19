@@ -923,6 +923,10 @@ html:not([data-image]) .img-ru { display: none !important; }
 .item-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .item-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: var(--fs-sm); }
 .item-full { grid-column: 1 / -1; }
+/* Links that are the point of the item (programs on their own sites): buttons, not quiet links */
+.main-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.lead + .main-links { margin-top: 20px; }
+.main-links + .item-links { margin-top: 14px; }
 /* "warning" of a tweak: read before applying */
 .item-warning {
   display: flex;

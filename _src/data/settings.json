@@ -151,7 +151,7 @@
       "title": { "en": "Censor Tracker", "ru": "Censor Tracker" },
       "desc": { "en": "A free browser extension by Roskomsvoboda. Helps bypass internet censorship using proxy servers and alerts you about websites sharing data with government authorities.", "ru": "Бесплатное расширение для браузеров от Роскомсвободы. Помогает обходить интернет-цензуру с помощью прокси-серверов и уведомляет о сайтах, передающих данные государственным органам." },
       "links": [
-        { "label": { "en": "Install", "ru": "Установить" }, "url": { "en": "https://censortracker.org/en.html", "ru": "https://censortracker.org" } },
+        { "label": { "en": "Install", "ru": "Установить" }, "main": true, "url": { "en": "https://censortracker.org/en.html", "ru": "https://censortracker.org" } },
         { "label": { "en": "Roskomsvoboda", "ru": "Роскомсвобода" }, "url": { "en": "https://roskomsvoboda.org/en/", "ru": "https://roskomsvoboda.org/ru/" } },
         { "label": { "en": "Guide", "ru": "Инструкция" }, "url": "https://www.youtube.com/watch?v=Sq8g9tu5BdM" },
         { "label": { "en": "Help on Telegram", "ru": "Помощь в Telegram" }, "url": "https://t.me/CensorTracker_feedback" }
@@ -279,9 +279,9 @@
       "title": { "en": "Defragmentation tools", "ru": "Программы для дефрагментации" },
       "desc": { "en": "Defragment only an HDD.", "ru": "Дефрагментируйте только HDD." },
       "links": [
-        { "label": "Defraggler", "url": "https://www.ccleaner.com/defraggler/download" },
-        { "label": "Smart Defrag", "url": { "en": "https://www.iobit.com/en/iobitsmartdefrag.php", "ru": "https://ru.iobit.com/iobitsmartdefrag.php" } },
-        { "label": "Auslogics Disk Defrag", "url": { "en": "https://www.auslogics.com/en/software/disk-defrag/", "ru": "https://www.auslogics.com/ru/software/disk-defrag/" } }
+        { "label": "Defraggler", "main": true, "url": "https://www.ccleaner.com/defraggler/download" },
+        { "label": "Smart Defrag", "main": true, "url": { "en": "https://www.iobit.com/en/iobitsmartdefrag.php", "ru": "https://ru.iobit.com/iobitsmartdefrag.php" } },
+        { "label": "Auslogics Disk Defrag", "main": true, "url": { "en": "https://www.auslogics.com/en/software/disk-defrag/", "ru": "https://www.auslogics.com/ru/software/disk-defrag/" } }
       ]
     },
     {

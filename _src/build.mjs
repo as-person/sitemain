@@ -892,14 +892,25 @@ const tweakStats = item => {
 };
 const tweakCount = (id, kind) => `data-count-tweak="${id}" data-count-kind="${kind}"`;
 
-const tweakLinkHtml = (link, id) => {
+// "main" in settings.json: the link is what people open the page for (a program on its own site), so it is a button.
+const mainLinks = (item, size = '') => {
+  const main = (item.links ?? []).filter(l => l.main);
+  return main.length ? `<div class="main-links">${main.map(l => tweakLinkHtml(l, item.id, `btn btn-${size ? 'secondary' : 'primary'}${size}`)).join('')}</div>` : '';
+};
+const quietLinks = item => {
+  const quiet = (item.links ?? []).filter(l => !l.main);
+  return quiet.length ? `<div class="item-links">${quiet.map(l => tweakLinkHtml(l, item.id)).join('')}</div>` : '';
+};
+
+const tweakLinkHtml = (link, id, look = 'link') => {
+  const mark = look === 'link' ? '' : ` ${icon('external')}`;
   const labelFor = lang => (typeof link.label === 'object' ? link.label[lang] : link.label);
   const urlFor = lang => (typeof link.url === 'object' ? link.url[lang] : link.url);
   if (labelFor('en') && labelFor('ru') && urlFor('en') === urlFor('ru')) {
-    return `<a class="link" href="${esc(urlFor('en'))}" target="_blank" rel="noopener" ${tweakCount(id, 'link')}>${T(link.label)}</a>`;
+    return `<a class="${look}" href="${esc(urlFor('en'))}" target="_blank" rel="noopener" ${tweakCount(id, 'link')}>${T(link.label)}${mark}</a>`;
   }
   return LANGS.filter(labelFor).map(lang =>
-    `<a class="link lang-${lang}" href="${esc(urlFor(lang))}" target="_blank" rel="noopener" ${tweakCount(id, 'link')}>${esc(labelFor(lang))}</a>`).join('');
+    `<a class="${look} lang-${lang}" href="${esc(urlFor(lang))}" target="_blank" rel="noopener" ${tweakCount(id, 'link')}>${esc(labelFor(lang))}${mark}</a>`).join('');
 };
 
 // A command on screen never breaks inside a flag ("-Analyze"); the copy button copies the exact text from data-copy
@@ -908,7 +919,7 @@ const tweakCommands = item => (item.commands ? `<div class="commands">${item.com
               <div class="command-label">${T(c.label)}</div>
               <div class="command"><code>${codeHtml(c.code)}</code><button type="button" class="icon-btn" data-copy="${esc(c.code)}" ${tweakCount(item.id, 'copy')} ${attr('aria-label', `Copy command: ${textIn(c.label, 'en')}`, `Скопировать команду: ${textIn(c.label, 'ru')}`)}>${icon('copy')}</button></div>
             </div>`).join('')}</div>` : '');
-const tweakDownloads = item => (item.downloads ? `<div class="chip-links">${item.downloads.map(d => `<a class="btn btn-secondary btn-sm" href="${CDN}${d.file}">${icon('download')} ${esc(d.label)}</a>`).join('')}</div>` : '');
+const tweakDownloads = item => (item.downloads ? `<div class="main-links">${item.downloads.map(d => `<a class="btn btn-primary" href="${CDN}${d.file}">${icon('download')} ${esc(d.label)}</a>`).join('')}</div>` : '');
 const tweakKeys = item => (item.keys ? `<dl class="keys">${item.keys.map(k => `<div><dt>${T(k.combo)}</dt><dd>${T(k.desc)}</dd></div>`).join('')}</dl>` : '');
 const tweakTags = item => (item.tags?.length ? `<div class="item-tags">${item.tags.map(tag => `<span class="badge">${TWEAK_TAGS[tag]}</span>`).join('')}</div>` : '');
 
@@ -967,7 +978,7 @@ function settingsPage() {
             ${item.desc ? `<p class="item-desc">${T(item.desc)}</p>` : ''}
             ${tweakWarning(item)}
             ${item.tags?.length ? `<div class="item-tags">${item.tags.map(tag => `<span class="badge">${TAGS[tag]}</span>`).join('')}</div>` : ''}
-            ${item.links?.length ? `<div class="item-links">${item.links.map(l => linkHtml(l, item.id)).join('')}</div>` : ''}
+            ${mainLinks(item, ' btn-sm')}${quietLinks(item)}
             ${item.commands ? `<div class="commands">${item.commands.map(c => `<div>
               <div class="command-label">${T(c.label)}</div>
               <div class="command"><code>${codeHtml(c.code)}</code><button type="button" class="icon-btn" data-copy="${esc(c.code)}" ${tweakCount(item.id, 'copy')} ${attr('aria-label', `Copy command: ${textIn(c.label, 'en')}`, `Скопировать команду: ${textIn(c.label, 'ru')}`)}>${icon('copy')}</button></div>
@@ -1130,7 +1141,7 @@ function tweakPage(item) {
       ${item.desc ? `<p class="lead">${T(item.desc)}</p>` : ''}
       ${tweakWarning(item)}
       ${tweakTags(item)}
-      ${item.links?.length ? `<div class="item-links">${item.links.map(l => tweakLinkHtml(l, item.id)).join('')}</div>` : ''}
+      ${mainLinks(item)}${quietLinks(item)}
       ${tweakStats(item)}
       ${action}
       ${extras ? `<section class="tweak-card">${extras}${item.file ? '' : chatHelp('tweak', L('Did not work?', 'Не сработало?'), L('Ask in the chat', 'Спросите в чате'))}</section>` : ''}
