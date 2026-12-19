@@ -2,7 +2,7 @@
 # Open source: https://somov.org/toolbox/  ·  Windows PowerShell 5.1, WPF.
 # Saved as UTF-8 with BOM: PowerShell 5.1 reads files without a BOM as ANSI and would garble Russian text.
 
-$ToolboxVersion = '1.0.1'
+$ToolboxVersion = '1.0.2'
 $FeedUrl = 'https://somov.org/toolbox/items.json'
 $InstallDir = Join-Path $env:ProgramData 'somov\Toolbox'
 
@@ -77,6 +77,7 @@ $Strings = @{
     Cancelled      = 'Отменено'
     Done           = 'Готово'
     Failed         = 'Ошибка'
+    WindowClosed   = 'окно закрыто раньше времени. Примените этот пункт ещё раз'
     NoInternet     = 'нет интернета'
     PressEnter     = 'Готово. Нажмите Enter, чтобы закрыть окно'
     PickFolder     = 'Выберите папку для драйверов'
@@ -86,6 +87,8 @@ $Strings = @{
     Applying       = 'Выполняется: {0}'
     Summary        = 'Готово: {0}. Ошибок: {1}.'
     NothingTicked  = 'Отметьте хотя бы один пункт'
+    Selected       = 'Выбрано: {0}'
+    ClearAll       = 'Снять всё'
     Recommended    = 'Рекомендуем установить'
     Advanced       = 'Для опытных'
     AdvancedNote   = 'Эти пункты меняют систему глубоко. Применяйте, только если понимаете, зачем.'
@@ -102,6 +105,7 @@ $Strings = @{
     Cancelled      = 'Cancelled'
     Done           = 'Done'
     Failed         = 'Error'
+    WindowClosed   = 'the window was closed too early. Apply this item again'
     NoInternet     = 'no internet'
     PressEnter     = 'Done. Press Enter to close this window'
     PickFolder     = 'Choose a folder for the drivers'
@@ -111,6 +115,8 @@ $Strings = @{
     Applying       = 'Running: {0}'
     Summary        = 'Done: {0}. Errors: {1}.'
     NothingTicked  = 'Tick at least one item'
+    Selected       = 'Selected: {0}'
+    ClearAll       = 'Clear all'
     Recommended    = 'Recommended to install'
     Advanced       = 'Advanced'
     AdvancedNote   = 'These items change the system deeply. Use them only if you know why.'
@@ -130,14 +136,16 @@ function T([string]$Key) { $Strings[$script:Lang][$Key] }
 # and any time by a click on the version number.
 $News = @{
   ru = @(
-    'Для Windows 10 появились свои твики: чистая панель задач, тёмная тема, «Этот компьютер» на рабочем столе и другие.'
-    'Исправлено включение классического Windows Media Player в Windows 11.'
-    'В окне видна версия Toolbox, а после обновления — список изменений.'
+    'Окна скриптов закрываются сами, нажимать клавишу больше не нужно.'
+    'Закрытое вручную окно больше не выглядит как непонятная ошибка с кодом.'
+    'Порядок с выбором: видно, сколько отмечено в каждой вкладке, готовые пункты снимаются сами, есть кнопка «Снять всё».'
+    'Для Windows 10 есть свои твики: чистая панель задач, тёмная тема, «Этот компьютер» на рабочем столе и другие.'
   )
   en = @(
+    'Script windows close by themselves, no key press needed.'
+    'A window closed by hand no longer looks like an error with a strange code.'
+    'Clear selection: every tab shows how many items are ticked, finished ones are unticked, and there is a Clear all button.'
     'Windows 10 has its own tweaks: clean taskbar, dark theme, This PC on the desktop and more.'
-    'Turning on the classic Windows Media Player in Windows 11 is fixed.'
-    'The window shows the Toolbox version and, after an update, what has changed.'
   )
 }
 
@@ -176,13 +184,16 @@ function Open-ToolboxUrl([string]$Url) {
 }
 
 # cmd strips the outer quotes of /c, so the command gets one extra pair: paths with ( ) & still work
-function Start-ToolboxCmd([string]$Path, [string]$WorkingDirectory) {
-  Start-Process cmd.exe -ArgumentList "/c `"`"$Path`"`"" -WorkingDirectory $WorkingDirectory -Wait -PassThru
+# -NoPause: the script reads an empty input, so its "Press any key" at the end does not wait: the toolbox shows the result
+function Start-ToolboxCmd([string]$Path, [string]$WorkingDirectory, [switch]$NoPause) {
+  $end = if ($NoPause) { ' <nul' } else { '' }
+  Start-Process cmd.exe -ArgumentList "/c `"`"$Path`"$end`"" -WorkingDirectory $WorkingDirectory -Wait -PassThru
 }
 
 # 3010 and 1641 mean "done, restart needed"
 function Get-ExitResult($Process, [int[]]$OkCodes = @(0)) {
   $code = [int]$Process.ExitCode
+  if ($code -eq -1073741510) { return @{ Ok = $false; Message = T 'WindowClosed' } }   # 0xC000013A: closed with the cross
   if ($code -in $OkCodes) { @{ Ok = $true; Message = T 'Done' } } else { @{ Ok = $false; Message = "$(T 'Failed'): exit code $code" } }
 }
 
@@ -203,7 +214,7 @@ function Invoke-ToolboxItem($Item, $File, [scriptblock]$Log) {
       }
       'script' {
         $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name)
-        return (Get-ExitResult (Start-ToolboxCmd $dest $WorkDir))
+        return (Get-ExitResult (Start-ToolboxCmd $dest $WorkDir -NoPause))
       }
       'exe' {
         $dest = Save-ToolboxFile $File.url (Join-Path $WorkDir $File.name)
@@ -442,7 +453,10 @@ $Xaml = @'
         <TextBlock x:Name="ProgressText" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
         <TextBox x:Name="LogBox" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Muted}" FontSize="12" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="72" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0"/>
       </StackPanel>
-      <Button x:Name="ApplyButton" Grid.Column="1" Style="{StaticResource Accent}"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+        <Button x:Name="ClearButton" Style="{StaticResource Quiet}" Margin="0,0,10,0" Padding="16,10" Visibility="Hidden"/>
+        <Button x:Name="ApplyButton" Style="{StaticResource Accent}"/>
+      </StackPanel>
     </Grid>
   </Grid>
 </Window>
@@ -504,6 +518,47 @@ function New-ItemBlock($Item, [string]$Lang) {
 }
 
 function Get-ToolboxChecks($Window) { $script:Checks }
+
+# An item can stand in two tabs (Visual C++ and DirectX are also in "Recommended"): the same key, one tick
+function Get-CheckKey($Check) { "$($Check.Tag.Item.id)|$($Check.Tag.File.name)|$($Check.Tag.File.code)" }
+
+# The ticked boxes of all tabs, each item once
+function Get-TickedChecks {
+  $seen = @{}
+  foreach ($c in $script:Checks) {
+    if (-not $c.IsChecked) { continue }
+    $key = Get-CheckKey $c
+    if (-not $seen[$key]) { $seen[$key] = $true; $c }
+  }
+}
+
+function Get-CheckTitle($Check) { $Check.Content.Text }
+
+# Shows what is ticked: a number on every tab and on the Apply button, the names next to it
+function Update-ToolboxSelection {
+  $w = $script:Window
+  $ticked = @(Get-TickedChecks)
+  foreach ($id in @($script:TabCounts.Keys)) {
+    $n = @($script:PanelChecks[$id] | Where-Object { $_.IsChecked }).Count
+    $script:TabCounts[$id].Text = $(if ($n) { "$n" } else { '' })
+  }
+  $w.FindName('ApplyButton').Content = $(if ($ticked.Count) { "$(T 'Apply') ($($ticked.Count))" } else { T 'Apply' })
+  $w.FindName('ClearButton').Visibility = $(if ($ticked.Count) { 'Visible' } else { 'Hidden' })
+  if (-not $script:Applying) {
+    $w.FindName('ProgressText').Text = $(if ($ticked.Count) { (T 'Selected') -f ((@($ticked) | ForEach-Object { Get-CheckTitle $_ }) -join ', ') } else { '' })
+  }
+}
+
+# One tick changed (by the user or by the toolbox): its twin in another tab follows
+function Sync-ToolboxCheck($Check) {
+  if ($script:Syncing) { return }
+  $script:Syncing = $true
+  try {
+    $key = Get-CheckKey $Check
+    foreach ($c in $script:Checks) { if ((Get-CheckKey $c) -eq $key) { $c.IsChecked = $Check.IsChecked } }
+  } finally { $script:Syncing = $false }
+  Update-ToolboxSelection
+}
 
 function Set-ToolboxOnline($Window, [bool]$Offline) {
   $Window.FindName('OfflineBanner').Visibility = $(if ($Offline) { 'Visible' } else { 'Collapsed' })
@@ -569,10 +624,20 @@ function New-ToolboxWindow($Model, [string]$Lang) {
     foreach ($i in $sel.Advanced) { $p.Children.Add((New-ItemBlock $i $Lang)) | Out-Null }
     $script:Panels['advanced'] = $p
   }
-  foreach ($p in $script:Panels.Values) {
+  $script:Applying = $false
+  $script:Syncing = $false
+  $script:PanelChecks = @{}
+  $script:TabCounts = @{}
+  foreach ($id in $script:Panels.Keys) {
+    $p = $script:Panels[$id]
+    $script:PanelChecks[$id] = New-Object System.Collections.ArrayList
     foreach ($child in $p.Children) {
       if ($child -is [System.Windows.Controls.StackPanel]) {
-        foreach ($c in $child.Children) { if ($c -is [System.Windows.Controls.CheckBox]) { [void]$script:Checks.Add($c) } }
+        foreach ($c in $child.Children) { 
+          if ($c -isnot [System.Windows.Controls.CheckBox]) { continue }
+          [void]$script:Checks.Add($c); [void]$script:PanelChecks[$id].Add($c)
+          $c.Add_Checked({ param($s) Sync-ToolboxCheck $s }); $c.Add_Unchecked({ param($s) Sync-ToolboxCheck $s })
+        }
       }
     }
   }
@@ -581,7 +646,14 @@ function New-ToolboxWindow($Model, [string]$Lang) {
   foreach ($id in $script:Panels.Keys) {
     $li = New-Object System.Windows.Controls.ListBoxItem
     $li.Tag = $id
-    $li.Content = $(if ($id -eq 'advanced') { T 'Advanced' } else { ($Model.Feed.categories | Where-Object id -eq $id).title.$Lang })
+    $name = New-Object System.Windows.Controls.TextBlock
+    $name.Text = $(if ($id -eq 'advanced') { T 'Advanced' } else { ($Model.Feed.categories | Where-Object id -eq $id).title.$Lang })
+    $number = New-TextBlock '' '#8fb4ff' 13 'SemiBold'
+    [System.Windows.Controls.DockPanel]::SetDock($number, 'Right')
+    $row = New-Object System.Windows.Controls.DockPanel
+    [void]$row.Children.Add($number); [void]$row.Children.Add($name)
+    $script:TabCounts[$id] = $number
+    $li.Content = $row
     [void]$list.Items.Add($li)
   }
   $host_ = $w.FindName('ItemsHost')
@@ -602,6 +674,8 @@ function New-ToolboxWindow($Model, [string]$Lang) {
     Set-ToolboxOnline $script:Window $r.Offline
   })
   $w.FindName('ApplyButton').Add_Click({ Start-ToolboxApply })
+  $w.FindName('ClearButton').Content = T 'ClearAll'
+  $w.FindName('ClearButton').Add_Click({ foreach ($c in @(Get-TickedChecks)) { $c.IsChecked = $false } })
   $w
 }
 
@@ -612,7 +686,8 @@ function Invoke-ToolboxApplyJob($ScriptPath, $Selections, $Queue, $Lang) {
   try {
     . $ScriptPath
     $script:Lang = $Lang
-    $log = { param($Item, $r) $Queue.Enqueue("$(if ($r.Ok) { '✓' } else { '✗' }) $($Item.title.$Lang) — $($r.Message)") }
+    $step = @{ Index = -1 }   # the batch reports the items in the order they were ticked
+    $log = { param($Item, $r) $step.Index++; if ($r.Ok) { $Queue.Enqueue("::ok::$($step.Index)") }; $Queue.Enqueue("$(if ($r.Ok) { '✓' } else { '✗' }) $($Item.title.$Lang) — $($r.Message)") }
     $res = Invoke-ToolboxBatch -Selections $Selections -Log $log
     $done = $res.Done; $failed = @($res.Failed).Count
   } catch {
@@ -626,20 +701,23 @@ function Invoke-ToolboxApplyJob($ScriptPath, $Selections, $Queue, $Lang) {
 # Runs the ticked items in a background runspace so the window stays alive while installers run
 function Start-ToolboxApply {
   $w = $script:Window
-  $ticked = @($script:Checks | Where-Object { $_.IsChecked })
+  $ticked = @(Get-TickedChecks)
   $progress = $w.FindName('ProgressText')
   if (-not $ticked.Count) { $progress.Text = T 'NothingTicked'; return }
   $selections = @($ticked | ForEach-Object { $_.Tag })
   $w.FindName('ApplyButton').IsEnabled = $false
+  $script:Applying = $true   # the names give way to the progress until the run ends
+  $w.FindName('LogBox').Clear()   # the results of this run only
   $queue = [System.Collections.Concurrent.ConcurrentQueue[string]]::new()
   $script:ApplyQueue = $queue
+  $script:ApplyTicked = $ticked
   $rs = [runspacefactory]::CreateRunspace(); $rs.ApartmentState = 'STA'; $rs.Open()
   $ps = [powershell]::Create(); $ps.Runspace = $rs
   [void]$ps.AddScript(${function:Invoke-ToolboxApplyJob}.ToString()).AddArgument($PSCommandPath).AddArgument($selections).AddArgument($queue).AddArgument($script:Lang)
   $script:ApplyHandle = $ps.BeginInvoke()
   $script:ApplyPs = $ps
   $script:ApplyRs = $rs
-  $progress.Text = (T 'Applying') -f (($selections | ForEach-Object { $_.Item.title.$script:Lang }) -join ', ')
+  $progress.Text = (T 'Applying') -f (($ticked | ForEach-Object { Get-CheckTitle $_ }) -join ', ')
   $timer = New-Object System.Windows.Threading.DispatcherTimer
   $timer.Interval = [TimeSpan]::FromMilliseconds(300)
   $timer.Add_Tick({
@@ -654,9 +732,12 @@ function Start-ToolboxApply {
         $parts = $line -split '::'
         $script:Window.FindName('ProgressText').Text = (T 'Summary') -f $parts[2], $parts[3]
         $script:Window.FindName('ApplyButton').IsEnabled = $true
+        $script:Applying = $false
         $this.Stop()
         $script:ApplyPs.Dispose(); $script:ApplyRs.Dispose()
         break
+      } elseif ($line -like '::ok::*') {
+        $script:ApplyTicked[[int]($line -split '::')[2]].IsChecked = $false   # done: not run again by the next Apply
       } else {
         $box = $script:Window.FindName('LogBox'); $box.AppendText("$line`r`n"); $box.ScrollToEnd()
       }

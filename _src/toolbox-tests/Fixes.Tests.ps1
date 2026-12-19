@@ -38,7 +38,7 @@ Describe 'cmd quoting survives ( ) & in paths' {
     Mock Start-Process { [pscustomobject]@{ ExitCode = 0 } }
     $i = [pscustomobject]@{ id = 'x'; kind = 'script' }
     Invoke-ToolboxItem -Item $i -File ([pscustomobject]@{ url = 'https://dl3.somov.org/x.bat'; name = 'x.bat' }) -Log { } | Out-Null
-    Assert-MockCalled Start-Process -Scope It -ParameterFilter { "$ArgumentList" -eq '/c ""C:\Users\Ivan (Work)\AppData\Local\Temp\somov-toolbox\x.bat""' }
+    Assert-MockCalled Start-Process -Scope It -ParameterFilter { "$ArgumentList" -eq '/c ""C:\Users\Ivan (Work)\AppData\Local\Temp\somov-toolbox\x.bat" <nul"' }
   }
 }
 
@@ -86,4 +86,33 @@ Describe 'the apply job in a real runspace (as Start-ToolboxApply runs it)' {
     $ps.Dispose(); $rs.Dispose()
     ($lines -join ' | ') | Should Be '::done::0::0'
   }
+}
+
+Describe 'script windows (1.0.2)' {
+  $dir = Join-Path $env:TEMP 'somov pause test'
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  It 'a script that ends with "Press any key" finishes by itself, also with spaces and brackets in its name' {
+    $f = Join-Path $dir 'Clear(Run As Admin).bat'
+    Set-Content $f "@echo off`r`necho ran> `"%~dp0ran.txt`"`r`npause" -Encoding ASCII
+    (Start-ToolboxCmd $f $dir -NoPause).ExitCode | Should Be 0
+    Test-Path (Join-Path $dir 'ran.txt') | Should Be $true
+  }
+  It 'the exit code of a failed script still comes through' {
+    $f = Join-Path $dir 'bad.cmd'
+    Set-Content $f "@echo off`r`npause`r`nexit /b 7" -Encoding ASCII
+    (Start-ToolboxCmd $f $dir -NoPause).ExitCode | Should Be 7
+  }
+  It 'a window closed with the cross is explained in words' {
+    $r = Get-ExitResult ([pscustomobject]@{ ExitCode = -1073741510 })
+    $r.Ok | Should Be $false
+    $r.Message | Should Not Match '1073741510'
+  }
+  It 'script items run without the pause' {
+    Mock Save-ToolboxFile { $Dest }
+    Mock Start-Process { [pscustomobject]@{ ExitCode = 0 } }
+    $i = [pscustomobject]@{ id = 'x'; kind = 'script' }
+    (Invoke-ToolboxItem -Item $i -File ([pscustomobject]@{ url = 'https://dl3.somov.org/x.cmd'; name = 'x.cmd' }) -Log { }).Ok | Should Be $true
+    Assert-MockCalled Start-Process -Scope It -ParameterFilter { "$ArgumentList" -like '*<nul*' }
+  }
+  Remove-Item $dir -Recurse -Force
 }

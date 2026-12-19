@@ -82,3 +82,41 @@ Describe 'Version and news' {
     $w.FindName('NewsBanner').Visibility | Should Be 'Collapsed'
   }
 }
+
+Describe 'What is ticked (1.0.2)' {
+  $w = New-ToolboxWindow -Model (& $model $false) -Lang 'ru'
+  $box = { param($id) Get-ToolboxChecks $w | Where-Object { $_.Tag.Item.id -eq $id } }
+  $clear = { foreach ($c in Get-ToolboxChecks $w) { $c.IsChecked = $false } }
+  It 'ticks in different tabs are counted on the tabs, on the button and named' {
+    & $clear
+    @(& $box 'num-lock')[0].IsChecked = $true
+    @(& $box 'winrar')[0].IsChecked = $true
+    $TabCounts['tweaks'].Text | Should Be '1'
+    $TabCounts['apps'].Text | Should Be '1'
+    $TabCounts['privacy'].Text | Should Be ''
+    $w.FindName('ApplyButton').Content | Should Match '\(2\)'
+    $w.FindName('ProgressText').Text | Should Match 'Num Lock.*WinRAR'
+    $w.FindName('ClearButton').Visibility | Should Be 'Visible'
+  }
+  It 'an item that stands in two tabs is one tick' {
+    & $clear
+    @(& $box 'directx').Count | Should Be 2
+    @(& $box 'directx')[0].IsChecked = $true
+    @(& $box 'directx')[1].IsChecked | Should Be $true
+    @(Get-TickedChecks).Count | Should Be 1
+    @(& $box 'directx')[1].IsChecked = $false
+    @(& $box 'directx')[0].IsChecked | Should Be $false
+  }
+  It 'two browsers are two ticks' {
+    & $clear
+    @(& $box 'browsers')[0].IsChecked = $true; @(& $box 'browsers')[1].IsChecked = $true
+    @(Get-TickedChecks).Count | Should Be 2
+  }
+  It 'Clear all empties every tab' {
+    $w.FindName('ClearButton').RaiseEvent((New-Object System.Windows.RoutedEventArgs ([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    @(Get-TickedChecks).Count | Should Be 0
+    $TabCounts['apps'].Text | Should Be ''
+    $w.FindName('ClearButton').Visibility | Should Be 'Hidden'
+    $w.FindName('ProgressText').Text | Should Be ''
+  }
+}
