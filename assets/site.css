@@ -2104,6 +2104,7 @@ p { text-wrap: pretty; }
   .build { position: relative; }
   .build::after { content: ""; position: absolute; top: 0; bottom: 0; right: calc(300px + var(--gutter)); border-left: 1px solid var(--hairline); pointer-events: none; }
   .build-panel { padding-left: 40px; }
+  .build-panel .dl-actions .btn-block { padding-inline: 12px; } /* the column is 260px: "Скачать английский ISO" stays on one line */
 }
 /* Phones and tablets: the panel is a full-width band of the surface tone under the description, edge to edge
    (no frame, no corners); on a tablet its controls keep a phone-like width instead of stretching */
