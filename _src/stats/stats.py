@@ -37,7 +37,7 @@ FORGOTTEN = '/var/lib/somov-forget-ip.json'
 TZ = timezone(timedelta(hours=7))            # Vietnam
 OWNER_IPS = {x for x in os.environ.get('OWNER_IPS', '').split(',') if x}
 OWNER_TOKENS = {x for x in os.environ.get('OWNER_TOKENS', '').split(',') if len(x) >= 16}
-SELF_IPS = {'89.110.97.213', '127.0.0.1', '::1', '193.123.38.60'}   # dl3 itself, the owner's uptime monitor
+SELF_IPS = {'89.110.97.213', '91.245.227.161', '185.96.80.144', '127.0.0.1', '::1', '193.123.38.60'}   # dl3 itself, the owner's uptime monitor
 BOT = re.compile(r'bot|crawl|spider|slurp|preview|headless|lighthouse|scanner|facebookexternalhit|dalvik', re.I)
 LINE = re.compile(r'^(\S+) \S+ \S+ \[([^\]]+)\] "(\S+) (\S+) [^"]*" (\d{3}) \S+ "([^"]*)" "([^"]*)"')
 SESSION_GAP, BURST_FILES, BURST_WINDOW = 1800, 10, 10

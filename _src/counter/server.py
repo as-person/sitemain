@@ -64,7 +64,7 @@ OWNER_IPS = {ip.strip() for ip in os.environ.get('OWNER_IPS', '').split(',') if 
 # A device of the owner on any network (a phone on mobile data): the site sends ?owner=<token> it keeps in localStorage
 OWNER_TOKENS = [t.strip() for t in os.environ.get('OWNER_TOKENS', '').split(',') if len(t.strip()) >= 16]
 # The server itself (checks and tests run on dl3): never counted, and not shown the stats either
-SELF_IPS = {ip.strip() for ip in os.environ.get('SELF_IPS', '127.0.0.1,::1,89.110.97.213').split(',') if ip.strip()}
+SELF_IPS = {ip.strip() for ip in os.environ.get('SELF_IPS', '127.0.0.1,::1,89.110.97.213,91.245.227.161,185.96.80.144').split(',') if ip.strip()}
 
 FILE_RE = re.compile(r'^[^/\\\x00-\x1f]{1,200}$')
 TWEAK_RE = re.compile(r'^[a-z0-9-]{1,60}$')
