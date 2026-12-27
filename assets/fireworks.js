@@ -1,5 +1,5 @@
 /* The New Year salute of somov.org, loaded by site.js on 1 January, once for each visitor, and by the
-   button next to the snowflake that day. Without sound.
+   button next to the snowflake (1 to 14 January). Without sound.
    The same salute as in Fluffo (native/src/fireworks.rs and fireworksdraw.rs there): the numbers are kept as they are.
    - rockets climb with a golden tail and burst; stars are born white-hot, burn in their colour, die as embers;
    - peony (sometimes double), golden willow, crossette (stars split in four), glitter; a finale in the last fifth;

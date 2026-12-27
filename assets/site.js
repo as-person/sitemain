@@ -1174,10 +1174,10 @@
   /* The New Year salute (assets/fireworks.js): on 1 January by the visitor's date, once for each visitor every New Year,
      on the first page they look at (a tab opened in the background waits until it is seen). Unlike the snow,
      also for those who have animations off in the system (the owner's choice). ?salute=1 shows it on any day and is not remembered: to check it.
-     The button next to the snowflake (runSnow below), there on 1 January only, shows it again as often as one likes. */
-  function saluteDay() {
+     The button next to the snowflake (runSnow below), there from 1 to 14 January, shows it again as often as one likes. */
+  function saluteButtonDays() {
     const d = new Date();
-    return (d.getMonth() === 0 && d.getDate() === 1) || new URLSearchParams(location.search).get('salute') === '1';
+    return (d.getMonth() === 0 && d.getDate() < 15) || new URLSearchParams(location.search).get('salute') === '1';
   }
   // done(false): it could not be shown
   function loadSalute(done) {
@@ -1228,7 +1228,7 @@
     if (root.dataset.snowOwner && window.siteOwner) window.siteOwner.then(d => { if (d && d.owner) runSnow(); });
   }
 
-  // The salute button, left of the snowflake, on 1 January only: a press starts it, a second one ends it
+  // The salute button, left of the snowflake, from 1 to 14 January: a press starts it, a second one ends it
   function saluteButton() {
     const button = document.createElement('button');
     button.type = 'button';
@@ -1247,6 +1247,9 @@
     });
     languageListeners.push(label);
     label();
+    // Gone at 0:00 on 15 January, on a page left open too
+    const now = new Date(), left = new Date(now.getFullYear(), 0, 15) - now;
+    if (left > 0) setTimeout(() => button.remove(), left);
     return button;
   }
 
@@ -1316,7 +1319,7 @@
       });
       langSwitch.before(toggle);
       languageListeners.push(label);
-      if (root.dataset.fireworks && saluteDay()) toggle.before(saluteButton());
+      if (root.dataset.fireworks && saluteButtonDays()) toggle.before(saluteButton());
       // Once a tab, a soft breath of the button shows where the snow is switched off: 2.5 s after the snow has
       // finished coming in (snow.js says so), not over it
       if (!store(sessionStorage, 'snowHint')) {
