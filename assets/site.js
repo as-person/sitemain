@@ -1171,6 +1171,39 @@
     }
   }
 
+  /* The New Year salute (assets/fireworks.js): on 1 January by the visitor's date, once for each visitor every New Year,
+     on the first page they look at (a tab opened in the background waits until it is seen). Unlike the snow,
+     also for those who have animations off in the system (the owner's choice). ?salute=1 shows it on any day and is not remembered: to check it.
+     The button next to the snowflake (runSnow below) shows it whenever the visitor likes, also not remembered. */
+  // greeting: with "Happy New Year!" in the middle; done(false): it could not be shown
+  function loadSalute(greeting, done) {
+    const script = document.createElement('script');
+    script.src = root.dataset.fireworks;
+    if (greeting) script.dataset.greeting = '1';
+    script.onload = () => done(!!window.somovFireworks);
+    script.onerror = () => done(false);
+    document.head.append(script);
+  }
+  if (root.dataset.fireworks) newYearSalute();
+  function newYearSalute() {
+    if (new URLSearchParams(location.search).get('salute') === '1') { loadSalute(true, () => {}); return; }
+    const today = () => { const d = new Date(); return d.getMonth() === 0 && d.getDate() === 1 ? String(d.getFullYear()) : ''; };
+    if (!today()) return;
+    const start = () => {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', start);
+      const year = today();
+      // Remembered before it starts; where nothing can be remembered it is not shown, or it would come on every page
+      try {
+        if (!year || localStorage.getItem('salute') === year) return;
+        localStorage.setItem('salute', year);
+      } catch (e) { return; }
+      loadSalute(true, shown => { if (!shown) try { localStorage.removeItem('salute'); } catch (e) {} });
+    };
+    document.addEventListener('visibilitychange', start);
+    start();
+  }
+
   /* Winter snow (assets/snow.js): every year in the season of _src/data/snow.json (1 Dec - 31 Jan), or always / never
      as the owner switched it (node _src/snow.mjs auto|on|off, then GitPush). In the season it falls for everyone,
      unless the visitor turned it off with the snowflake switch in the header (remembered) or has animations off in the system;
@@ -1190,6 +1223,29 @@
     // Out of the season nothing at all (no snow, no link, ?snow is not looked at), except the owner's preview:
     // with data-snow-owner (node _src/snow.mjs preview on) the owner (his IP or device key) gets it to watch beforehand
     if (root.dataset.snowOwner && window.siteOwner) window.siteOwner.then(d => { if (d && d.owner) runSnow(); });
+  }
+
+  // The salute button, left of the snowflake and there in the same season: a press starts it, a second one ends it
+  function saluteButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'salute-switch';
+    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M5.800 11.300 2 22l10.700-3.790M4 3h.01M22 8h.01M15 2h.01M22 20h.01m0-18-2.240.75a2.900 2.900 0 0 0-1.960 3.120c.1.860-.57 1.630-1.450 1.630h-.38c-.860 0-1.600.6-1.760 1.440L14 10M22 13l-.82-.33c-.860-.34-1.820.2-1.980 1.110-.11.7-.72 1.220-1.430 1.220H17M11 2l.33.82c.34.860-.2 1.820-1.110 1.980C9.520 4.900 9 5.520 9 6.230V7M11 13c1.930 1.930 2.830 4.170 2 5-.83.83-3.070-.07-5-2-1.930-1.930-2.830-4.170-2-5 .83-.83 3.070.07 5 2Z"/></svg>';
+    const label = () => {
+      button.title = currentLang() === 'ru' ? 'Салют' : 'Fireworks';
+      button.setAttribute('aria-label', button.title);
+    };
+    button.addEventListener('click', () => {
+      if (window.somovFireworks) { window.somovFireworks.end(); return; }
+      const now = new Date();
+      loadSalute(now.getMonth() === 0 && now.getDate() === 1, shown => {
+        if (!shown) showToast(currentLang() === 'ru' ? 'Браузер не смог показать салют' : 'The browser could not show the fireworks');
+      });
+    });
+    languageListeners.push(label);
+    label();
+    return button;
   }
 
   function runSnow() {
@@ -1258,6 +1314,7 @@
       });
       langSwitch.before(toggle);
       languageListeners.push(label);
+      if (root.dataset.fireworks) toggle.before(saluteButton());
       // Once a tab, a soft breath of the button shows where the snow is switched off: 2.5 s after the snow has
       // finished coming in (snow.js says so), not over it
       if (!store(sessionStorage, 'snowHint')) {

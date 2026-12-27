@@ -1861,6 +1861,46 @@ html:has(.photo-view[open]) { scrollbar-color: transparent transparent; }   /* t
   @keyframes chat-fade-out { to { opacity: 0; } }
 }
 
+/* -- New Year salute (assets/fireworks.js, 1 January) ------------------------- */
+
+/* Over everything on the page; clicks go through, only the button takes them */
+.fireworks { position: fixed; z-index: 90; inset: 0; pointer-events: none; }
+.fireworks canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fireworks.is-ending { opacity: 0; transition: opacity .35s ease-out; }
+.fireworks-greeting {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #ffebbf;
+  font: 300 clamp(2.5rem, 11vw, 6rem)/1.1 "Segoe UI", "Inter", sans-serif;
+  text-align: center;
+  text-shadow: 0 0 .08em rgb(255 235 191 / .5), 0 0 .35em rgb(255 235 191 / .45);
+  opacity: 0;
+}
+.fireworks-end {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--pill);
+  background: color-mix(in srgb, var(--raised) 88%, transparent);
+  color: var(--text);
+  font: 500 .9375rem/1.2 "Inter", sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.fireworks-end:hover { background: var(--raised-hover); }
+.fireworks-end:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+.fireworks-end svg { flex: none; width: 20px; height: 20px; }
+.fireworks.is-ending .fireworks-end { pointer-events: none; }
+
 /* -- Winter snow (assets/snow.js, 1 Dec - 31 Jan) ---------------------------- */
 
 .snow { position: fixed; z-index: 45; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -1876,7 +1916,7 @@ html:has(.photo-view[open]) { scrollbar-color: transparent transparent; }   /* t
 .snow-ground { position: fixed; z-index: 45; left: 0; bottom: 0; opacity: .92; pointer-events: none; }
 main, .footer { position: relative; z-index: 1; }
 /* The switch in the header: a round button the height of the language switch, just before it */
-.snow-switch {
+.snow-switch, .salute-switch {
   display: grid;
   flex: none;
   place-items: center;
@@ -1888,8 +1928,10 @@ main, .footer { position: relative; z-index: 1; }
   color: var(--muted);
   transition: color var(--ease), border-color var(--ease);
 }
-.snow-switch:hover { color: var(--text); border-color: var(--border-strong, var(--muted)); }
-.snow-switch svg { width: 18px; height: 18px; }
+.salute-switch { margin-right: -20px; }
+.snow-switch:hover, .salute-switch:hover { color: var(--text); border-color: var(--border-strong, var(--muted)); }
+.snow-switch svg, .salute-switch svg { width: 18px; height: 18px; }
+.salute-switch svg { width: 20px; height: 20px; }
 /* Pressed on: the snowflake turns a quarter with a spring and a frosty ring spreads out of the button (the snow
    bursts out of it, snow.js). Pressed off: it shrinks a little and the stroke draws across it while the snow thaws. */
 .snow-switch { position: relative; }
@@ -1935,7 +1977,21 @@ main, .footer { position: relative; z-index: 1; }
 }
 @media (max-width: 900px) {
   .topbar-inner:has(.snow-switch) { grid-template-columns: 1fr auto auto; }
-  .snow-switch { margin-right: -4px; }
+  .topbar-inner:has(.salute-switch) { grid-template-columns: 1fr auto auto auto; }
+  .snow-switch, .salute-switch { margin-right: -4px; }
+}
+/* Narrow phones: the name, two round buttons and the language switch still fit in one row */
+@media (max-width: 400px) {
+  .topbar-inner:has(.salute-switch) { column-gap: 6px; }
+  .topbar-inner:has(.salute-switch) .brand { gap: 6px; }
+  .topbar-inner:has(.salute-switch) .brand img { width: 28px; height: 28px; }
+  .topbar-inner:has(.salute-switch) .brand span { font-size: .875rem; }
+  .topbar-inner:has(.salute-switch) .lang-switch button { min-width: 34px; }
+  .snow-switch, .salute-switch { width: 36px; height: 36px; margin-right: -2px; }
+}
+@media (max-width: 340px) {
+  .topbar-inner:has(.salute-switch) { column-gap: 4px; }
+  .topbar-inner:has(.salute-switch) .lang-switch button { min-width: 30px; }
 }
 
 /* -- The site's voice (2026-11-14) -------------------------------------- */
