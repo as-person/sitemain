@@ -1174,19 +1174,22 @@
   /* The New Year salute (assets/fireworks.js): on 1 January by the visitor's date, once for each visitor every New Year,
      on the first page they look at (a tab opened in the background waits until it is seen). Unlike the snow,
      also for those who have animations off in the system (the owner's choice). ?salute=1 shows it on any day and is not remembered: to check it.
-     The button next to the snowflake (runSnow below) shows it whenever the visitor likes, also not remembered. */
-  // greeting: with "Happy New Year!" in the middle; done(false): it could not be shown
-  function loadSalute(greeting, done) {
+     The button next to the snowflake (runSnow below), there on 1 January only, shows it again as often as one likes. */
+  function saluteDay() {
+    const d = new Date();
+    return (d.getMonth() === 0 && d.getDate() === 1) || new URLSearchParams(location.search).get('salute') === '1';
+  }
+  // done(false): it could not be shown
+  function loadSalute(done) {
     const script = document.createElement('script');
     script.src = root.dataset.fireworks;
-    if (greeting) script.dataset.greeting = '1';
     script.onload = () => done(!!window.somovFireworks);
     script.onerror = () => done(false);
     document.head.append(script);
   }
   if (root.dataset.fireworks) newYearSalute();
   function newYearSalute() {
-    if (new URLSearchParams(location.search).get('salute') === '1') { loadSalute(true, () => {}); return; }
+    if (new URLSearchParams(location.search).get('salute') === '1') { loadSalute(() => {}); return; }
     const today = () => { const d = new Date(); return d.getMonth() === 0 && d.getDate() === 1 ? String(d.getFullYear()) : ''; };
     if (!today()) return;
     const start = () => {
@@ -1198,7 +1201,7 @@
         if (!year || localStorage.getItem('salute') === year) return;
         localStorage.setItem('salute', year);
       } catch (e) { return; }
-      loadSalute(true, shown => { if (!shown) try { localStorage.removeItem('salute'); } catch (e) {} });
+      loadSalute(shown => { if (!shown) try { localStorage.removeItem('salute'); } catch (e) {} });
     };
     document.addEventListener('visibilitychange', start);
     start();
@@ -1225,7 +1228,7 @@
     if (root.dataset.snowOwner && window.siteOwner) window.siteOwner.then(d => { if (d && d.owner) runSnow(); });
   }
 
-  // The salute button, left of the snowflake and there in the same season: a press starts it, a second one ends it
+  // The salute button, left of the snowflake, on 1 January only: a press starts it, a second one ends it
   function saluteButton() {
     const button = document.createElement('button');
     button.type = 'button';
@@ -1238,8 +1241,7 @@
     };
     button.addEventListener('click', () => {
       if (window.somovFireworks) { window.somovFireworks.end(); return; }
-      const now = new Date();
-      loadSalute(now.getMonth() === 0 && now.getDate() === 1, shown => {
+      loadSalute(shown => {
         if (!shown) showToast(currentLang() === 'ru' ? 'Браузер не смог показать салют' : 'The browser could not show the fireworks');
       });
     });
@@ -1314,7 +1316,7 @@
       });
       langSwitch.before(toggle);
       languageListeners.push(label);
-      if (root.dataset.fireworks) toggle.before(saluteButton());
+      if (root.dataset.fireworks && saluteDay()) toggle.before(saluteButton());
       // Once a tab, a soft breath of the button shows where the snow is switched off: 2.5 s after the snow has
       // finished coming in (snow.js says so), not over it
       if (!store(sessionStorage, 'snowHint')) {

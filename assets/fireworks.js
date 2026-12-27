@@ -1,17 +1,15 @@
 /* The New Year salute of somov.org, loaded by site.js on 1 January, once for each visitor, and by the
-   button next to the snowflake. Without sound.
+   button next to the snowflake that day. Without sound.
    The same salute as in Fluffo (native/src/fireworks.rs and fireworksdraw.rs there): the numbers are kept as they are.
    - rockets climb with a golden tail and burst; stars are born white-hot, burn in their colour, die as embers;
    - peony (sometimes double), golden willow, crossette (stars split in four), glitter; a finale in the last fifth;
    - drawn like a long exposure: the light of past frames stays and fades, with a soft glow around it;
-   - the page is dimmed under it, "Happy New Year!" stands in the middle for the first six seconds
-     (not when the button is pressed on another day).
+   - the page is dimmed under it, "Happy New Year!" stands in the middle for the first six seconds.
    Clicks go through to the page; only the button at the top right (or Esc) ends the show. */
 (function () {
   'use strict';
   if (window.somovFireworks) return;
 
-  const greet = !!document.currentScript.dataset.greeting;
   const LENGTH = 60;          // s, rockets go up for this long
   const DIM = 0.72;           // how dark the page gets under the lights
   const GRAVITY = 260;
@@ -345,7 +343,7 @@
   button.className = 'fireworks-end';
   button.innerHTML = both('End the fireworks', 'Завершить салют')
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>';
-  box.append(canvas, ...(greet ? [greeting] : []), button);
+  box.append(canvas, greeting, button);
 
   let running = true;
   const remove = () => {
@@ -383,7 +381,7 @@
     step(dt);
     const done = time >= LENGTH && !sparks.length && !flashes.length;
     dim += ((done ? 0 : DIM) - dim) * (1 - Math.exp(-dt / 0.32));
-    greeting.style.opacity = greet && time < 6 ? Math.min(1, time) * (1 - clamp((time - 4.5) / 1.5, 0, 1)) : 0;
+    greeting.style.opacity = time < 6 ? Math.min(1, time) * (1 - clamp((time - 4.5) / 1.5, 0, 1)) : 0;
     draw(dt);
     if (done && dim < 0.02) end();
   }
