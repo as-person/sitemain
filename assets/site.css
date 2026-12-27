@@ -1981,7 +1981,7 @@ main, .footer { position: relative; z-index: 1; }
   .snow-switch, .salute-switch { margin-right: -4px; }
 }
 /* Narrow phones: the name, two round buttons and the language switch still fit in one row */
-@media (max-width: 400px) {
+@media (max-width: 440px) {
   .topbar-inner:has(.salute-switch) { column-gap: 6px; }
   .topbar-inner:has(.salute-switch) .brand { gap: 6px; }
   .topbar-inner:has(.salute-switch) .brand img { width: 28px; height: 28px; }
@@ -1989,8 +1989,9 @@ main, .footer { position: relative; z-index: 1; }
   .topbar-inner:has(.salute-switch) .lang-switch button { min-width: 34px; }
   .topbar-inner:has(.salute-switch) :is(.snow-switch, .salute-switch) { width: 36px; height: 36px; margin-right: -2px; }
 }
-@media (max-width: 340px) {
+@media (max-width: 359px) {   /* the smallest phones: the name without the logo */
   .topbar-inner:has(.salute-switch) { column-gap: 4px; }
+  .topbar-inner:has(.salute-switch) .brand img { display: none; }
   .topbar-inner:has(.salute-switch) .lang-switch button { min-width: 30px; }
 }
 
