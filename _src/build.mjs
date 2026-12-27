@@ -715,10 +715,11 @@ function ghostPage() {
   };
 
   // "recommended": true in ghost-spectre.json marks the build to suggest when a visitor does not know which to take
-  // (move the mark when a newer one comes out). Its name without the group's "Windows 11": "Pro 25H2".
+  // (move the mark when a newer one comes out). Its name without the group's "Windows 11": "Pro 25H2",
+  // or the item's own "pick" when the full name is too long for the hint.
   const pickGroup = ghost.groups.find(g => g.items.some(i => i.recommended));
   const pick = pickGroup?.items.find(i => i.recommended);
-  const pickName = pick ? `${pick.name.replace(pickGroup.title, '').trim()} ${pick.version}` : '';
+  const pickName = pick ? pick.pick || `${pick.name.replace(pickGroup.title, '').trim()} ${pick.version}` : '';
   const pickHint = pick ? `<p class="pick-hint">${L('Not sure which to choose? Take', 'Не знаете, какую выбрать? Берите')} <a class="link" href="#recommended">${esc(pickName)}</a>.</p>` : '';
 
   const body = `<main class="page" id="content">
